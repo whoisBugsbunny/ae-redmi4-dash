@@ -16,6 +16,7 @@
     :root { --bg: #151412; --panel: #1e1c19; --ink: #f1ece3; --muted: #9a9389; --line: #2e2b26; --track: #2c2924; }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 12px 12px 24px; }
   .grid { display: grid; gap: 8px; margin-top: 8px; }
@@ -110,6 +111,48 @@
   .hnote { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
   @media (max-width: 560px) { .hstats { grid-template-columns: 1fr 1fr; } }
 
+  /* phone details dialog */
+  button.photo { cursor: pointer; padding: 0; transition: transform .15s, border-color .15s; }
+  button.photo:hover { transform: scale(1.06); border-color: var(--accent); }
+  dialog.pd { width: min(940px, calc(100vw - 20px)); height: min(640px, calc(100dvh - 20px)); padding: 0; border: 1px solid var(--line);
+              border-radius: 14px; background: var(--panel); color: var(--ink); overflow: hidden; }
+  dialog.pd::backdrop { background: rgba(10, 9, 8, .45); backdrop-filter: blur(4px); }
+  .pd-x { position: absolute; top: 8px; right: 8px; z-index: 2; }
+  .pd-body { display: grid; grid-template-columns: 280px 1fr; height: 100%; }
+  .pd-photo { padding: 18px 16px; border-right: 1px solid var(--line); overflow: auto; text-align: center;
+              background: radial-gradient(circle at 50% 30%, #fff 0%, var(--bg) 70%); }
+  @media (prefers-color-scheme: dark) { .pd-photo { background: radial-gradient(circle at 50% 30%, #3a3631 0%, var(--panel) 70%); } }
+  .pd-photo img { width: 100%; max-width: 240px; height: auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,.3)); }
+  .pd-maker { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-top: 6px; }
+  .pd-photo h3 { margin: 2px 0; font-size: 22px; }
+  .pd-chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 10px; }
+  .pd-specs { overflow: auto; padding: 14px 16px 16px; }
+  .pd-cols { columns: 2 300px; column-gap: 18px; }  /* columns inside the scroll box, so it scrolls down instead of sideways */
+  .pd-sec { break-inside: avoid; margin-bottom: 14px; }
+  .pd-sec h4 { margin: 0 0 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); }
+  .pd-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-top: 1px solid var(--line); }
+  .pd-row span:first-child { color: var(--muted); white-space: nowrap; }
+  .pd-row span:last-child { font: 12px var(--mono); text-align: right; overflow-wrap: anywhere; }
+  .pd-row .good { color: var(--ok); } .pd-row .warn { color: var(--warn); } .pd-row .bad { color: var(--bad); }
+  .pd-cores { display: grid; gap: 4px; height: 56px; margin: 4px 0 2px; }
+  .pd-core { background: var(--track); border-radius: 4px; position: relative; overflow: hidden; }
+  .pd-core > div { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); transition: height .4s; }
+  .pd-core > div.warn { background: var(--warn); } .pd-core > div.bad { background: var(--bad); }
+  .pd-core.off { background: repeating-linear-gradient(45deg, var(--track) 0 4px, transparent 4px 8px); }
+  .pd-core-lbl { display: grid; gap: 4px; font: 10px var(--mono); color: var(--muted); text-align: center; }
+  .pd-cap { font-size: 11px; color: var(--muted); margin: 3px 0 6px; }
+  @media (max-width: 680px) {
+    dialog.pd { height: calc(100dvh - 20px); }
+    .pd-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow: auto; }
+    .pd-photo { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; padding: 12px; }
+    .pd-photo img { max-width: 130px; }
+    .pd-specs { overflow: visible; }
+    .pd-cols { columns: 1; }
+  }
+  /* per-core history */
+  .core-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 10px; }
+  @media (max-width: 680px) { .core-grid { grid-template-columns: 1fr 1fr; } }
+
   footer { margin-top: 10px; font: 11px var(--mono); color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
   @media (max-width: 860px) { .g3 { grid-template-columns: 1fr 1fr; } .g3 > .cores-panel { grid-column: 1 / -1; } .g4.details { grid-template-columns: 1fr 1fr; } }
@@ -125,7 +168,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="photo"><img src="assets/redmi-4.png" alt="Redmi 4" width="40" height="40"></div>
+    <button type="button" class="photo" id="pd-open" title="Phone details" aria-haspopup="dialog"><img src="assets/redmi-4.png" alt="Phone details" width="40" height="40"></button>
     <div>
       <h1 id="title">Redmi 4 <small>watch node</small></h1>
       <div class="sub" id="hsub">connecting…</div>
@@ -172,6 +215,9 @@
   <dialog class="hist" id="hist" aria-labelledby="hist-title">
     <div class="hhead">
       <h3 id="hist-title">History</h3>
+      <div class="ranges" id="hist-views" hidden>
+        <button type="button" data-v="all">Overall</button><button type="button" data-v="cores">Each core</button>
+      </div>
       <div class="ranges" id="hist-ranges">
         <button type="button" data-r="1h">1h</button><button type="button" data-r="6h">6h</button>
         <button type="button" data-r="24h">24h</button><button type="button" data-r="7d">7d</button>
@@ -179,6 +225,20 @@
       <button type="button" class="hclose" id="hist-close" aria-label="Close">✕</button>
     </div>
     <div class="hbody"><div class="hstats" id="hist-stats"></div><div id="hist-charts"></div><div class="hnote" id="hist-note"></div></div>
+  </dialog>
+
+  <dialog class="pd" id="pd" aria-labelledby="pd-title">
+    <button type="button" class="hclose pd-x" id="pd-close" aria-label="Close">✕</button>
+    <div class="pd-body">
+      <div class="pd-photo">
+        <img src="assets/redmi-4.png" alt="Redmi 4" width="400" height="400">
+        <div class="pd-maker" id="pd-maker"></div>
+        <h3 id="pd-title">Phone</h3>
+        <div class="sub" id="pd-sub"></div>
+        <div class="pd-chips" id="pd-chips"></div>
+      </div>
+      <div class="pd-specs" id="pd-specs"><div class="sub">Loading…</div></div>
+    </div>
   </dialog>
 
   <footer><span id="foot">refreshes every 5 s</span><span id="ipport"></span></footer>
@@ -365,7 +425,7 @@
   }
 
   // ---------- history dialog (tap a tile or chip) ----------
-  var GB = 1073741824, histKey = null, histRange = '1h', histData = null, histTimer = null;
+  var GB = 1073741824, histKey = null, histRange = '1h', histData = null, histTimer = null, histView = 'all';
   function pct(a, b) { return a != null && b ? 100 * a / b : null; }
   var METRICS = {
     cpu: { title: 'CPU', fmt: function (v) { return v.toFixed(0) + '%'; }, peak: 'cpu_busy_max',
@@ -483,13 +543,26 @@
     $('hist-stats').innerHTML = st.length ? st.map(function (p) { return '<div><span>' + p[0] + '</span><b>' + m.fmt(p[1]) + '</b></div>'; }).join('')
       : '<div style="grid-column:1/-1"><b>No readings yet</b><span>one is saved every minute</span></div>';
     var box = $('hist-charts'); box.innerHTML = '';
-    m.charts.forEach(function (c) { var d = document.createElement('div'); d.className = 'chart'; box.appendChild(d); drawChart(d, rows, c, span, h.bucket_s); });
+    if (histKey === 'cpu' && histView === 'cores') {
+      var grid = document.createElement('div'); grid.className = 'core-grid'; box.appendChild(grid);
+      var n = (h.cores && h.cores.length) ? h.cores[h.cores.length - 1][1].length : 0;
+      if (!n) { grid.innerHTML = '<div class="sub" style="grid-column:1/-1">No per-core readings for this range yet (they started with this update).</div>'; }
+      for (var ci = 0; ci < n; ci++) {
+        var crow = h.cores.map(function (k) { return { ts: k[0], v: k[1][ci] }; });
+        var cv = crow.map(function (r) { return r.v; }).filter(function (v) { return v != null; });
+        var cavg = cv.length ? cv.reduce(function (a, b) { return a + b; }, 0) / cv.length : null;
+        var cd = document.createElement('div'); cd.className = 'chart'; grid.appendChild(cd);
+        drawChart(cd, crow, { label: 'Core ' + ci + ' \u00b7 ' + (cavg == null ? 'parked' : 'avg ' + cavg.toFixed(1) + '% \u00b7 top ' + Math.max.apply(null, cv).toFixed(0) + '%'),
+                              min: 0, max: 100, h: 74, series: [{ f: 'v', name: 'busy %', color: 'var(--accent)', area: true }] }, span, h.bucket_s);
+      }
+    } else m.charts.forEach(function (c) { var d = document.createElement('div'); d.className = 'chart'; box.appendChild(d); drawChart(d, rows, c, span, h.bucket_s); });
     var have = h.since ? (Date.now() / 1000 - h.since) / 3600 : 0;
-    $('hist-note').textContent = (m.note ? m.note + ' ' : '') + (h.bucket_s > 60 ? 'Each point averages ' + Math.round(h.bucket_s / 60) + ' min. ' : '') +
+    $('hist-note').textContent = (histKey === 'cpu' && histView === 'cores' ? 'Each core\u2019s busy %. A gap means Android parked that core. ' : (m.note ? m.note + ' ' : '')) + (h.bucket_s > 60 ? 'Each point averages ' + Math.round(h.bucket_s / 60) + ' min. ' : '') +
       (have < span / 3600 ? 'History so far: ' + (have < 1 ? Math.round(have * 60) + ' min' : have.toFixed(1) + ' h') + ' (7 days are kept).' : '');
   }
   function loadHist() {
-    get('api/history?range=' + histRange, function (e, h) { if (!e) { histData = h; renderHist(); } });
+    var cores = histKey === 'cpu' && histView === 'cores' ? '&cores=1' : '';  // per-core rows only when that view is open
+    get('api/history?range=' + histRange + cores, function (e, h) { if (!e) { histData = h; renderHist(); } });
   }
   function openHist(key) {
     if (!METRICS[key]) return;
@@ -497,6 +570,8 @@
     $('hist-title').textContent = METRICS[key].title;
     $('hist-stats').innerHTML = ''; $('hist-charts').innerHTML = ''; $('hist-note').textContent = 'loading…';
     [].forEach.call($('hist-ranges').children, function (b) { b.className = b.getAttribute('data-r') === histRange ? 'on' : ''; });
+    $('hist-views').hidden = key !== 'cpu';
+    [].forEach.call($('hist-views').children, function (b) { b.className = b.getAttribute('data-v') === histView ? 'on' : ''; });
     var d = $('hist');
     if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
     $('hist-close').focus();  // not the first range button, which would look selected
@@ -511,6 +586,13 @@
     loadHist();
   });
   $('hist-close').addEventListener('click', closeHist);
+  $('hist-views').addEventListener('click', function (ev) {
+    var v = ev.target.getAttribute && ev.target.getAttribute('data-v'); if (!v) return;
+    histView = v; try { localStorage.setItem('r4-view', v); } catch (e) {}
+    [].forEach.call(this.children, function (b) { b.className = b === ev.target ? 'on' : ''; });
+    $('hist-charts').innerHTML = ''; loadHist();
+  });
+  try { histView = localStorage.getItem('r4-view') || 'all'; } catch (e) {}
   $('hist').addEventListener('close', function () { clearInterval(histTimer); histKey = null; });
   $('hist').addEventListener('click', function (ev) { if (ev.target === this) closeHist(); });  // tap outside closes
   try { histRange = localStorage.getItem('r4-range') || '1h'; } catch (e) {}
@@ -522,6 +604,109 @@
     if (k && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openHist(k); }
   });
   var resizeT; window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(renderHist, 150); });
+
+  // ---------- phone details dialog (tap the header photo) ----------
+  var pdTimer = null;
+  function pdSec(title, rows, extraHtml) {
+    var h = '<section class="pd-sec"><h4>' + esc(title) + '</h4>' + (extraHtml || '');
+    rows.forEach(function (r) {
+      if (r[1] == null || r[1] === '') return;
+      h += '<div class="pd-row"><span>' + esc(r[0]) + '</span><span class="' + (r[2] || '') + '">' + esc(r[1]) + '</span></div>';
+    });
+    return h + '</section>';
+  }
+  function pdCores(now, clusters) {
+    var max = 0; (clusters || []).forEach(function (k) { max = Math.max(max, k.max_mhz || 0); }); max = max || 1;
+    var bars = '', lbls = '';
+    (now || []).forEach(function (m, i) {
+      var p = m ? Math.min(100, m / max * 100) : 0, cls = p >= 90 ? 'bad' : p >= 75 ? 'warn' : '';
+      bars += '<div class="pd-core' + (m ? '' : ' off') + '" title="Core ' + i + ': ' + (m ? m + ' MHz' : 'parked') + '"><div class="' + cls + '" style="height:' + p + '%"></div></div>';
+      lbls += '<span>' + (m ? (m / 1000).toFixed(1) : 'off') + '</span>';
+    });
+    var cols = 'grid-template-columns:repeat(' + ((now || []).length || 1) + ',1fr)';
+    return '<div class="pd-cores" style="' + cols + '">' + bars + '</div><div class="pd-core-lbl" style="' + cols + '">' + lbls + '</div>' +
+      '<div class="pd-cap">Each core\u2019s speed right now, GHz (top ' + (max / 1000).toFixed(2) + '). Striped = parked by Android to save power.</div>';
+  }
+  function renderPhone(d) {
+    var ch = d.chip || {}, cpu = d.cpu || {}, sw = d.software || {}, sec = d.security || {}, mem = d.memory_now || {},
+        st = d.storage_now || {}, b = d.battery || {}, t = d.temps || {}, w = d.wifi || {};
+    $('pd-maker').textContent = d.manufacturer || '';
+    $('pd-title').textContent = d.model || 'Phone';
+    $('pd-sub').textContent = d.codename ? 'Codename ' + d.codename : '';
+    var spec = {}; (d.published || []).forEach(function (p) { spec[p[0]] = p[1]; });
+    var chips = ['Android ' + (sw.android || '?'), sw.miui ? 'MIUI ' + sw.miui.replace(/^V/, '') : null, ch.name,
+                 mem.total ? Math.round(mem.total / GB) + ' GB RAM' : null, 'up ' + dur(d.uptime_s),
+                 sec.bootloader ? 'bootloader ' + sec.bootloader : null];
+    $('pd-chips').innerHTML = chips.filter(Boolean).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('');
+    var clusters = (cpu.clusters || []).map(function (k) { return ghz(k.max_mhz); });
+    var per = clusters.length ? Math.round((cpu.cores || 0) / clusters.length) : 0;
+    var onCount = (d.cpu_now_mhz || []).filter(function (m) { return m; }).length;
+    var patch = sw.security_patch || '', age = patch ? (Date.now() - Date.parse(patch)) / 31557600000 : 0;
+    var sig = w.rssi == null ? '' : w.rssi >= -55 ? 'good' : w.rssi >= -80 ? '' : 'bad';
+    $('pd-specs').innerHTML = '<div class="pd-cols">' +
+      pdSec('Chip & CPU', [
+        ['Chip', (ch.name || '?') + (ch.code ? ' (' + ch.code + ')' : '')],
+        ['CPU', (cpu.cores || '?') + '\u00d7 ' + (cpu.type || '?') + ' \u00b7 ' + onCount + ' on now'],
+        ['Clusters', clusters.map(function (g) { return per + '\u00d7 ' + g; }).join(' + ')],
+        ['GPU', (ch.gpu || '?') + (ch.opengl_es ? ' \u00b7 OpenGL ES ' + ch.opengl_es : '')],
+        ['Made on', ch.process], ['Governor', cpu.governor], ['ABI', (cpu.abi || '').replace(/,/g, ', ')],
+        ['CPU temperature', t.cpu_c != null ? t.cpu_c + ' \u00b0C' : null]
+      ], pdCores(d.cpu_now_mhz, cpu.clusters)) +
+      pdSec('Memory & storage', [
+        ['RAM', mem.total ? gb(mem.total - mem.available) + ' used of ' + gb(mem.total) : null],
+        ['Available', mem.available != null ? gb(mem.available) : null],
+        ['Swap (zram)', mem.swap_total ? gb(mem.swap_total - mem.swap_free) + ' of ' + gb(mem.swap_total) : null],
+        ['Storage (Termux)', st.total ? gb(st.total - st.free) + ' used of ' + gb(st.total) : null],
+        ['Free', st.free != null ? gb(st.free) : null],
+        ['Built in', '2 GB RAM \u00b7 16 GB storage']
+      ]) +
+      pdSec('Battery', b.error ? [['Status', 'needs Termux:API']] : [
+        ['Charge', b.percentage != null ? b.percentage + '%' : null],
+        ['Status', (b.status || '').toLowerCase().replace('_', ' ') + (b.plugged ? ' \u00b7 ' + b.plugged.replace('PLUGGED_', '').toLowerCase() : '')],
+        ['Health', (b.health || '').toLowerCase() + (b.technology ? ' \u00b7 ' + b.technology : ''), b.health && b.health !== 'GOOD' ? 'bad' : ''],
+        ['Voltage', b.voltage_mv ? (b.voltage_mv / 1000).toFixed(2) + ' V' : null],
+        ['Current', b.current_ma != null ? b.current_ma + ' mA ' + (b.status === 'CHARGING' ? 'in' : 'out') : null],
+        ['Temperature', b.temperature != null ? b.temperature.toFixed(1) + ' \u00b0C' : null],
+        ['Design capacity', spec['Battery (design)']]
+      ]) +
+      pdSec('Software', [
+        ['Android', (sw.android || '?') + (sw.sdk ? ' (API ' + sw.sdk + ')' : '')],
+        ['MIUI build', sw.build],
+        ['Security patch', patch ? patch + (age > 1 ? ' \u00b7 ' + Math.floor(age) + ' years old' : '') : null, age > 2 ? 'bad' : age > 1 ? 'warn' : ''],
+        ['Built', (sw.build_date || '').replace(/\s+\d\d:\d\d:\d\d\s+\w+/, '')],
+        ['Kernel', sw.kernel], ['Architecture', sw.arch], ['Baseband', sw.baseband],
+        ['Termux', sw.termux], ['Python', sw.python]
+      ]) +
+      pdSec('Security', [
+        ['Bootloader', sec.bootloader, sec.bootloader === 'locked' ? 'good' : 'warn'],
+        ['Verified boot', sec.verified_boot, sec.verified_boot === 'green' ? 'good' : ''],
+        ['Storage encryption', sec.encryption, sec.encryption === 'encrypted' ? 'good' : 'warn'],
+        ['Root', 'no (Termux runs unrooted)'],
+        ['SSH', 'key only, port 8022']
+      ]) +
+      pdSec('Wi-Fi', w.error ? [['Status', 'needs Termux:API']] : [
+        ['Network', w.ssid], ['Signal', w.rssi != null ? w.rssi + ' dBm' : null, sig],
+        ['Link speed', w.link_mbps != null ? w.link_mbps + ' Mbps' : null],
+        ['Band', w.band ? w.band + (w.channel ? ' \u00b7 channel ' + w.channel : '') : null],
+        ['Dashboard', location.host]
+      ]) +
+      pdSec('Hardware (spec sheet)', (d.published || []).map(function (p) { return [p[0].replace(' (design)', ''), p[1]]; })
+        .concat([['Screen density', d.display && d.display.density_dpi ? d.display.density_dpi + ' dpi' : null]])) + '</div>';
+  }
+  function loadPhone() { get('api/device', function (e, d) { if (!e) { dev = d; renderPhone(d); } }); }
+  function openPhone() {
+    var d = $('pd');
+    if (dev) renderPhone(dev);
+    if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
+    $('pd-close').focus();
+    loadPhone();
+    clearInterval(pdTimer); pdTimer = setInterval(loadPhone, 3000);  // live core speeds while open
+  }
+  function closePhone() { var d = $('pd'); if (d.close) d.close(); else d.removeAttribute('open'); clearInterval(pdTimer); }
+  $('pd-open').addEventListener('click', openPhone);
+  $('pd-close').addEventListener('click', closePhone);
+  $('pd').addEventListener('close', function () { clearInterval(pdTimer); });
+  $('pd').addEventListener('click', function (ev) { if (ev.target === this) closePhone(); });
 
   function get(url, cb) {
     var x = new XMLHttpRequest();
