@@ -18,7 +18,51 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 12px 12px 24px; }
+  .app { display: grid; grid-template-columns: 176px 1fr; min-height: 100vh; }
+  .wrap { max-width: 1100px; width: 100%; margin: 0 auto; padding: 12px 12px 24px; min-width: 0; }
+  .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 3px; padding: 12px 8px;
+          border-right: 1px solid var(--line); background: var(--panel); }
+  .side .logo { font: 700 13px var(--mono); letter-spacing: .04em; padding: 4px 10px 12px; color: var(--muted); }
+  .side .logo b { color: var(--accent); }
+  .side a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--ink);
+            text-decoration: none; font-weight: 500; }
+  .side a:hover { background: var(--track); }
+  .side a.on { background: var(--ink); color: var(--panel); }
+  .side svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .side .soon { margin-top: auto; font-size: 11px; color: var(--muted); padding: 8px 10px; border-top: 1px dashed var(--line); }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 52px 1fr; }
+    .side { padding: 10px 6px; align-items: center; }
+    .side a { padding: 9px; justify-content: center; }
+    .side a span, .side .soon, .side .logo span { display: none; }
+    .side .logo { padding: 2px 0 10px; }
+    .wrap { padding: 10px 8px 20px; }
+    .stats .stat { gap: 7px; padding: 8px; } .stats .stat svg { width: 40px; height: 40px; } .stats .stat .big { font-size: 18px; }  /* .stats: beats the base rules further down */
+  }
+
+  /* speed test */
+  .speed-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; margin-top: 8px; }
+  .sgauge { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .sgauge svg { width: 100%; max-width: 300px; }
+  .sg-track { stroke: var(--track); } .sg-val { stroke: var(--accent); transition: stroke-dashoffset .25s linear; }
+  .sg-num { font: 700 34px var(--mono); fill: var(--ink); } .sg-unit { font: 12px var(--mono); fill: var(--muted); }
+  .sg-ends { font: 10px var(--mono); fill: var(--muted); }
+  #sg-phase { font: 12px var(--mono); color: var(--muted); min-height: 1.4em; }
+  .sbtn { margin-top: 8px; font: 600 14px system-ui, sans-serif; padding: 9px 26px; border-radius: 999px; border: 0;
+          background: var(--accent); color: #fff; cursor: pointer; }
+  .sbtn:disabled { opacity: .6; cursor: progress; }
+  .stiles { display: grid; gap: 8px; }
+  .stile .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+  .stile b { display: block; font: 700 24px var(--mono); margin-top: 2px; } .stile b small { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .stile .s { font: 11.5px var(--mono); color: var(--muted); }
+  .stile.live { border-color: var(--accent); } .stile.done b { color: var(--ok); } .stile.bad b { color: var(--bad); }
+  .slog { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .slog th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; padding: 4px 6px; }
+  .slog td { padding: 4px 6px; border-top: 1px solid var(--line); font-family: var(--mono); white-space: nowrap; }
+  .sbar { display: inline-block; width: 70px; height: 6px; background: var(--track); border-radius: 3px; margin-right: 6px; vertical-align: 1px; overflow: hidden; }
+  .sbar i { display: block; height: 100%; background: var(--accent); }
+  .linkbtn { background: none; border: 0; color: var(--muted); font: 11px var(--mono); cursor: pointer; text-decoration: underline; padding: 0; }
+  @media (max-width: 760px) { .speed-top { grid-template-columns: 1fr; } .sbar { width: 40px; } }
   .grid { display: grid; gap: 8px; margin-top: 8px; }
   .g4 { grid-template-columns: repeat(4, 1fr); }
   .g3 { grid-template-columns: 1.2fr 1fr 1fr; }
@@ -166,6 +210,13 @@
 </style>
 </head>
 <body>
+<div class="app">
+<nav class="side" aria-label="Pages">
+  <div class="logo"><b>R4</b><span> · watch</span></div>
+  <a href="#/" data-view="dash" title="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+  <a href="#/speed" data-view="speed" title="Speed test"><svg viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg><span>Speed test</span></a>
+  <div class="soon">More pages coming</div>
+</nav>
 <div class="wrap">
   <header>
     <button type="button" class="photo" id="pd-open" title="Phone details" aria-haspopup="dialog"><img src="assets/redmi-4.png" alt="Phone details" width="40" height="40"></button>
@@ -176,6 +227,7 @@
     <div class="hchips" id="hchips"></div>
   </header>
 
+  <section id="view-dash">
   <div class="grid g4 stats">
     <div class="panel stat tap" id="s-cpu" data-h="cpu" tabindex="0" role="button" title="Tap for history"></div>
     <div class="panel stat tap" id="s-ram" data-h="mem" tabindex="0" role="button" title="Tap for history"></div>
@@ -204,6 +256,41 @@
       </div>
     </div>
   </div>
+
+  </section>
+
+  <section id="view-speed" hidden>
+    <div class="speed-top">
+      <div class="panel sgauge">
+        <div class="ttl" style="align-self:stretch">Wi-Fi speed test <em>this device ↔ Redmi 4</em></div>
+        <svg viewBox="0 0 200 118">
+          <path class="sg-track" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke-width="14" stroke-linecap="round"/>
+          <path class="sg-val" id="sg-val" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke-width="14" stroke-linecap="round"
+                stroke-dasharray="251.3" stroke-dashoffset="251.3"/>
+          <text class="sg-num" id="sg-num" x="100" y="88" text-anchor="middle">–</text>
+          <text class="sg-unit" x="100" y="106" text-anchor="middle">Mbps</text>
+          <text class="sg-ends" x="20" y="116" text-anchor="middle">0</text>
+          <text class="sg-ends" id="sg-max" x="180" y="116" text-anchor="middle">10</text>
+        </svg>
+        <div id="sg-phase">Ready</div>
+        <button type="button" class="sbtn" id="sg-start">Start test</button>
+      </div>
+      <div class="stiles">
+        <div class="panel stile" id="st-ping"><div class="lbl">Ping</div><b>–</b><div class="s">10 tiny requests</div></div>
+        <div class="panel stile" id="st-down"><div class="lbl">Download (Redmi 4 → you)</div><b>–</b><div class="s">up to 50 MB</div></div>
+        <div class="panel stile" id="st-up"><div class="lbl">Upload (you → Redmi 4)</div><b>–</b><div class="s">up to 32 MB</div></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <div class="ttl">Past runs on this browser <button type="button" class="linkbtn" id="sp-clear">clear</button></div>
+        <div id="sp-log"></div>
+        <div class="note" id="sg-link" style="margin-top:6px"></div>
+        <div class="note" style="margin-top:4px">Measures the hotspot between the device you're on and the Redmi 4; no internet is used.
+          Each test sizes itself to last about 6 seconds. Results depend on where both phones are.</div>
+      </div>
+    </div>
+  </section>
 
   <dialog class="hist" id="hist" aria-labelledby="hist-title">
     <div class="hhead">
@@ -235,6 +322,7 @@
   </dialog>
 
   <footer><span id="foot">refreshes every 5 s</span><span id="ipport"></span></footer>
+</div>
 </div>
 
 <script>
@@ -674,6 +762,7 @@
   }
   var n = 0;
   function tick() {
+    if (testing) return;  // don't let the dashboard's own requests skew a speed test
     if (n++ % 12 === 0) get('api/device', function (e, x) { if (!e) renderDevice(x); });  // once a minute (Wi-Fi)
     get('api/stats', function (e, s) {
       if (e) { var d = $('live'); if (d) d.className = 'dot dead'; $('foot').textContent = 'lost contact · retrying'; return; }
@@ -682,6 +771,132 @@
     });
     get('api/peer', function (e, p) { if (!e) renderPeer(p); });
   }
+  // ---------- pages: left navigation (#/ = Dashboard, #/speed = Speed test) ----------
+  var VIEWS = { '': 'dash', 'speed': 'speed' }, view = 'dash', testing = false;
+  function showView() {
+    var key = (location.hash.replace(/^#\/?/, '') || '').split('?')[0];
+    view = VIEWS[key] || 'dash';
+    $('view-dash').hidden = view !== 'dash';
+    $('view-speed').hidden = view !== 'speed';
+    [].forEach.call(document.querySelectorAll('.side a[data-view]'), function (a) {
+      var on = a.getAttribute('data-view') === view;
+      a.className = on ? 'on' : ''; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.title = view === 'speed' ? 'Speed test · Redmi 4' : 'Redmi 4 · watch';
+    if (view === 'speed') renderSpeedLog();
+  }
+  window.addEventListener('hashchange', showView);
+
+  // ---------- Wi-Fi speed test: this device <-> the Redmi 4, nothing leaves the hotspot ----------
+  var GC = Math.PI * 80;  // half-circle gauge length (r = 80)
+  function setGauge(mbps, phase) {
+    var scale = [10, 25, 50, 100, 200, 500], max = 10;
+    for (var i = 0; i < scale.length; i++) { max = scale[i]; if ((mbps || 0) <= max * 0.92) break; }
+    $('sg-val').style.strokeDashoffset = GC * (1 - Math.min(1, (mbps || 0) / max));
+    $('sg-num').textContent = mbps == null ? '–' : mbps >= 100 ? Math.round(mbps) : mbps.toFixed(1);
+    $('sg-max').textContent = max;
+    if (phase != null) $('sg-phase').textContent = phase;
+  }
+  function stile(id, main, sub, state) {
+    var el = $(id); el.className = 'panel stile' + (state ? ' ' + state : '');
+    el.querySelector('b').innerHTML = main; el.querySelector('.s').textContent = sub || '';
+  }
+  function xhr(method, url, body, onProgress, done) {
+    var x = new XMLHttpRequest(), t0 = performance.now();
+    x.open(method, url); x.timeout = 60000;
+    if (method === 'GET') x.responseType = 'arraybuffer';
+    var target = method === 'GET' ? x : x.upload;
+    target.onprogress = function (e) { onProgress(e.loaded, (performance.now() - t0) / 1000); };
+    x.onload = function () { done(x.status === 200 ? null : new Error(x.status === 429 ? 'another test is running' : 'HTTP ' + x.status), (performance.now() - t0) / 1000, x); };
+    x.onerror = x.ontimeout = function () { done(new Error('connection lost')); };
+    if (body) x.setRequestHeader('Content-Type', 'application/octet-stream');
+    x.send(body || null);
+  }
+  function pingTest(n, cb) {
+    var times = [];
+    (function one() {
+      var t0 = performance.now(), x = new XMLHttpRequest();
+      x.open('GET', 'api/speed/ping?' + Math.random()); x.timeout = 5000;
+      x.onload = function () { times.push(performance.now() - t0); $('sg-phase').textContent = 'Ping ' + times.length + '/' + n; times.length < n ? one() : finish(); };
+      x.onerror = x.ontimeout = function () { cb(new Error('no answer')); };
+      x.send();
+    })();
+    function finish() {
+      var sorted = times.slice(1).sort(function (a, b) { return a - b; });  // the first one also opens the connection
+      var med = sorted[Math.floor(sorted.length / 2)], jit = 0;
+      for (var i = 2; i < times.length; i++) jit += Math.abs(times[i] - times[i - 1]);
+      cb(null, med, jit / Math.max(1, times.length - 2));
+    }
+  }
+  function randomBody(bytes) {
+    var a = new Uint8Array(bytes), step = 65536;  // getRandomValues fills at most 64 KB per call
+    for (var i = 0; i < bytes; i += step) crypto.getRandomValues(a.subarray(i, Math.min(bytes, i + step)));
+    return a;
+  }
+  function mbpsOf(bytes, secs) { return secs > 0 ? bytes * 8 / secs / 1e6 : 0; }
+  function sizeFor(mbps, cap) { return Math.max(2, Math.min(cap, Math.round(mbps / 8 * 6))); }  // about 6 s of data, in MB
+
+  function runSpeed() {
+    if (testing) return;
+    testing = true; $('sg-start').disabled = true; $('sg-start').textContent = 'Testing…';
+    var res = { t: Date.now() / 1000 };
+    stile('st-ping', '…', 'measuring'); stile('st-down', '–', 'waiting'); stile('st-up', '–', 'waiting');
+    setGauge(0, 'Ping…');
+    pingTest(10, function (e, med, jit) {
+      if (e) return fail(e, 'st-ping');
+      res.ping = med; res.jitter = jit;
+      stile('st-ping', med.toFixed(0) + '<small> ms</small>', 'jitter ' + jit.toFixed(1) + ' ms', 'done');
+      // download: a quick 2 MB probe, then enough for about 6 seconds
+      stile('st-down', '…', 'measuring', 'live');
+      xhr('GET', 'api/speed/down?mb=2&' + Math.random(), null, function (b, s) { setGauge(mbpsOf(b, s), 'Download'); }, function (e2, s2) {
+        if (e2) return fail(e2, 'st-down');
+        var mb = sizeFor(mbpsOf(2 * 1048576, s2), 50);
+        xhr('GET', 'api/speed/down?mb=' + mb + '&' + Math.random(), null, function (b, s) { setGauge(mbpsOf(b, s), 'Download · ' + mb + ' MB'); }, function (e3, s3) {
+          if (e3) return fail(e3, 'st-down');
+          res.down = mbpsOf(mb * 1048576, s3);
+          stile('st-down', res.down.toFixed(1) + '<small> Mbps</small>', mb + ' MB in ' + s3.toFixed(1) + ' s', 'done');
+          // upload: same idea, capped at 32 MB (the server's limit)
+          stile('st-up', '…', 'measuring', 'live');
+          var probe = randomBody(1048576);
+          xhr('POST', 'api/speed/up', probe, function (b, s) { setGauge(mbpsOf(b, s), 'Upload'); }, function (e4, s4) {
+            if (e4) return fail(e4, 'st-up');
+            var umb = Math.min(32, sizeFor(mbpsOf(1048576, s4), 32)), body = randomBody(umb * 1048576);
+            xhr('POST', 'api/speed/up', body, function (b, s) { setGauge(mbpsOf(b, s), 'Upload · ' + umb + ' MB'); }, function (e5, s5) {
+              if (e5) return fail(e5, 'st-up');
+              res.up = mbpsOf(umb * 1048576, s5);
+              stile('st-up', res.up.toFixed(1) + '<small> Mbps</small>', umb + ' MB in ' + s5.toFixed(1) + ' s', 'done');
+              setGauge(res.down, 'Done · showing download');
+              saveRun(res); end();
+            });
+          });
+        });
+      });
+    });
+    function fail(err, tile) { stile(tile, '✕', err.message, 'bad'); setGauge(null, 'Stopped: ' + err.message); end(); }
+    function end() { testing = false; $('sg-start').disabled = false; $('sg-start').textContent = 'Run again'; renderSpeedLog(); }
+  }
+  function speedLog() { try { return JSON.parse(localStorage.getItem('r4-speed') || '[]'); } catch (e) { return []; } }
+  function saveRun(r) { var l = speedLog(); l.unshift(r); try { localStorage.setItem('r4-speed', JSON.stringify(l.slice(0, 12))); } catch (e) {} }
+  function renderSpeedLog() {
+    var link = dev && dev.wifi && dev.wifi.link_mbps;
+    $('sg-link').innerHTML = link ? 'Redmi 4 Wi-Fi link: <b>' + link + ' Mbps</b>' + (dev.wifi.band ? ' · ' + dev.wifi.band : '') +
+      '. Real transfers usually reach about half the link speed.' : '';
+    var l = speedLog(), best = 0;
+    l.forEach(function (r) { best = Math.max(best, r.down || 0, r.up || 0); });
+    if (!l.length) { $('sp-log').innerHTML = '<div class="sub">No runs yet on this browser.</div>'; return; }
+    var bar = function (v) { return v == null ? '–' : '<span class="sbar"><i style="width:' + (best ? v / best * 100 : 0) + '%"></i></span>' + v.toFixed(1); };
+    $('sp-log').innerHTML = '<table class="slog"><thead><tr><th>When</th><th>Ping</th><th>Download Mbps</th><th>Upload Mbps</th></tr></thead><tbody>' +
+      l.map(function (r) {
+        var d = new Date(r.t * 1000);
+        return '<tr><td>' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + clock(r.t) + '</td><td>' +
+          (r.ping != null ? r.ping.toFixed(0) + ' ms' : '–') + '</td><td>' + bar(r.down) + '</td><td>' + bar(r.up) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  $('sg-start').addEventListener('click', runSpeed);
+  $('sp-clear').addEventListener('click', function () { try { localStorage.removeItem('r4-speed'); } catch (e) {} renderSpeedLog(); });
+  setGauge(null, 'Ready');
+  showView();
+
   tick();
   setInterval(tick, 5000);
 })();
