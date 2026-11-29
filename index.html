@@ -40,6 +40,7 @@
   .chip { font: 11.5px var(--mono); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; background: var(--panel); white-space: nowrap; }
   .chip.bad { border-color: var(--bad); color: var(--bad); } .chip.warn { border-color: var(--warn); color: var(--warn); }
   .chip.good { border-color: var(--ok); color: var(--ok); }
+  .chip > .bad { color: var(--bad); } .chip > .warn { color: var(--warn); }
   .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); margin-right: 5px; vertical-align: 1px; }
   .dot.live { background: var(--ok); } .dot.dead { background: var(--bad); }
 
@@ -80,6 +81,35 @@
   .axis { grid-column: 1 / -1; display: flex; justify-content: space-between; font: 10.5px var(--mono); color: var(--muted); margin-top: -3px; }
   .note { color: var(--muted); font-size: 12px; } .note code { font-family: var(--mono); background: var(--track); padding: 0 4px; border-radius: 3px; }
 
+  /* history dialog */
+  .tap { cursor: pointer; transition: border-color .15s; }
+  .tap:hover { border-color: var(--accent); }
+  .tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  dialog.hist { width: min(760px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 0; border: 1px solid var(--line);
+                border-radius: 12px; background: var(--panel); color: var(--ink); }
+  dialog.hist::backdrop { background: rgba(10, 9, 8, .45); backdrop-filter: blur(3px); }
+  .hhead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .hhead h3 { margin: 0; font-size: 15px; margin-right: auto; }
+  .ranges { display: flex; gap: 3px; }
+  .ranges button, .hclose { font: 12px var(--mono); border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+                            border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+  .ranges button.on { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .hbody { padding: 10px 12px 12px; overflow: auto; }
+  .hstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .hstats div { border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+  .hstats b { display: block; font: 700 15px var(--mono); }
+  .hstats span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .chart { position: relative; margin-top: 6px; }
+  .chart .cl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600;
+               display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 2px; }
+  .chart .cl i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: 2px; margin-right: 4px; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart .grid line { stroke: var(--line); } .chart .grid text, .chart .xax text { font: 10px var(--mono); fill: var(--muted); }
+  .chart .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--panel); font: 11px/1.35 var(--mono);
+                padding: 4px 7px; border-radius: 6px; white-space: nowrap; display: none; z-index: 2; }
+  .hnote { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  @media (max-width: 560px) { .hstats { grid-template-columns: 1fr 1fr; } }
+
   footer { margin-top: 10px; font: 11px var(--mono); color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
   @media (max-width: 860px) { .g3 { grid-template-columns: 1fr 1fr; } .g3 > .cores-panel { grid-column: 1 / -1; } .g4.details { grid-template-columns: 1fr 1fr; } }
@@ -104,10 +134,10 @@
   </header>
 
   <div class="grid g4 stats">
-    <div class="panel stat" id="s-cpu"></div>
-    <div class="panel stat" id="s-ram"></div>
-    <div class="panel stat" id="s-disk"></div>
-    <div class="panel stat" id="s-bat"></div>
+    <div class="panel stat tap" id="s-cpu" data-h="cpu" tabindex="0" role="button" title="Tap for history"></div>
+    <div class="panel stat tap" id="s-ram" data-h="mem" tabindex="0" role="button" title="Tap for history"></div>
+    <div class="panel stat tap" id="s-disk" data-h="disk" tabindex="0" role="button" title="Tap for history"></div>
+    <div class="panel stat tap" id="s-bat" data-h="bat" tabindex="0" role="button" title="Tap for history"></div>
   </div>
 
   <div class="grid g3">
@@ -116,12 +146,12 @@
       <div class="cores" id="cores"></div>
       <div class="legend" id="cores-legend"></div>
     </div>
-    <div class="panel"><div class="ttl">Live</div><dl class="kv" id="live-kv"></dl></div>
-    <div class="panel"><div class="ttl">Wi-Fi &amp; battery</div><dl class="kv" id="net-kv"></dl></div>
+    <div class="panel tap" data-h="temp" tabindex="0" role="button" title="Tap for temperature history"><div class="ttl">Live <em>tap: temperature</em></div><dl class="kv" id="live-kv"></dl></div>
+    <div class="panel tap" data-h="wifi" tabindex="0" role="button" title="Tap for signal history"><div class="ttl">Wi-Fi &amp; battery <em>tap: signal</em></div><dl class="kv" id="net-kv"></dl></div>
   </div>
 
   <div class="grid">
-    <div class="panel">
+    <div class="panel tap" data-h="peer" tabindex="0" role="button" title="Tap for response-time history">
       <div class="ttl">Redmi 6 Pro server <em id="peer-when"></em></div>
       <div class="peer">
         <div class="pstate idle" id="peer-state">—</div>
@@ -138,6 +168,18 @@
     <div class="panel"><div class="ttl">Security &amp; memory</div><dl class="kv" id="d-sec"></dl></div>
     <div class="panel"><div class="ttl">Hardware <em>spec sheet</em></div><dl class="kv" id="d-hw"></dl></div>
   </div>
+
+  <dialog class="hist" id="hist" aria-labelledby="hist-title">
+    <div class="hhead">
+      <h3 id="hist-title">History</h3>
+      <div class="ranges" id="hist-ranges">
+        <button type="button" data-r="1h">1h</button><button type="button" data-r="6h">6h</button>
+        <button type="button" data-r="24h">24h</button><button type="button" data-r="7d">7d</button>
+      </div>
+      <button type="button" class="hclose" id="hist-close" aria-label="Close">✕</button>
+    </div>
+    <div class="hbody"><div class="hstats" id="hist-stats"></div><div id="hist-charts"></div><div class="hnote" id="hist-note"></div></div>
+  </dialog>
 
   <footer><span id="foot">refreshes every 5 s</span><span id="ipport"></span></footer>
 </div>
@@ -195,8 +237,8 @@
     hc.push('<span class="chip"><span class="dot live" id="live"></span>live</span>');
     if (b.percentage != null) hc.push('<span class="chip ' + (b.percentage <= 20 && b.status !== 'CHARGING' ? 'bad' : b.status === 'CHARGING' ? 'good' : '') + '">' +
       (b.plugged && b.plugged !== 'UNPLUGGED' ? '⚡ ' : '') + b.percentage + '%</span>');
-    if (t.cpu_c != null) hc.push('<span class="chip ' + (t.cpu_c >= 70 ? 'bad' : t.cpu_c >= 55 ? 'warn' : '') + '">' + t.cpu_c + ' °C</span>');
-    if (dev && dev.wifi && dev.wifi.rssi != null) hc.push('<span class="chip">' + dev.wifi.rssi + ' dBm</span>');
+    if (t.cpu_c != null) hc.push('<span class="chip tap" data-h="temp" title="Temperature history"><span class="' + (t.cpu_c >= 70 ? 'bad' : t.cpu_c >= 55 ? 'warn' : '') + '">' + t.cpu_c + ' °C</span></span>');
+    if (dev && dev.wifi && dev.wifi.rssi != null) hc.push('<span class="chip tap" data-h="wifi" title="Wi-Fi signal history">' + dev.wifi.rssi + ' dBm</span>');
     $('hchips').innerHTML = hc.join('');
 
     var mhz = (c.core_mhz || []).filter(function (x) { return x; });
@@ -321,6 +363,165 @@
     $('beat').innerHTML = html;
     $('peer-pct').textContent = p.uptime_pct != null ? p.uptime_pct + '% up · ' + p.checks.length + (p.checks.length === 1 ? ' check' : ' checks') + ' · 15 min per bar' : '';
   }
+
+  // ---------- history dialog (tap a tile or chip) ----------
+  var GB = 1073741824, histKey = null, histRange = '1h', histData = null, histTimer = null;
+  function pct(a, b) { return a != null && b ? 100 * a / b : null; }
+  var METRICS = {
+    cpu: { title: 'CPU', fmt: function (v) { return v.toFixed(0) + '%'; }, peak: 'cpu_busy_max',
+      note: 'Busy % is each minute’s average across the cores that are on; peak is the busiest minute in each bar. Load counts tasks waiting, including ones waiting on storage.',
+      charts: [{ label: 'Busy %', min: 0, max: 100, h: 150, series: [
+                 { f: 'cpu_busy', name: 'average', color: 'var(--accent)', area: true },
+                 { f: 'cpu_busy_max', name: 'peak', color: 'var(--warn)', dash: true }] },
+               { label: 'Load (1 min)', min: 0, h: 80, series: [{ f: 'load1', name: 'load', color: 'var(--muted)' }] }] },
+    mem: { title: 'Memory', fmt: function (v) { return v.toFixed(0) + '%'; },
+      note: 'Android keeps RAM full on purpose (cached apps), so 70–80% is normal on a 2 GB phone. Swap is compressed RAM (zram).',
+      charts: [{ label: 'RAM used %', min: 0, max: 100, h: 150, series: [{ f: function (r) { return pct(r.mem_used, r.mem_total); }, name: 'RAM used', color: 'var(--accent)', area: true }] },
+               { label: 'Swap used (GB)', min: 0, h: 80, series: [{ f: function (r) { return r.swap_used == null ? null : r.swap_used / GB; }, name: 'swap', color: 'var(--muted)', fmt: 2 }] }] },
+    disk: { title: 'Storage', fmt: function (v) { return v.toFixed(2) + ' GB'; },
+      charts: [{ label: 'Used (GB)', h: 150, series: [{ f: function (r) { return r.disk_used == null ? null : r.disk_used / GB; }, name: 'used', color: 'var(--accent)', area: true, fmt: 2 }] }] },
+    bat: { title: 'Battery', fmt: function (v) { return v.toFixed(0) + '%'; }, low: 'bat_pct_min',
+      note: 'Shaded = charging. Current is the size of the flow: in while charging, out otherwise.',
+      charts: [{ label: 'Charge %', min: 0, max: 100, h: 150, band: function (r) { return r.charging_any > 0; }, bandColor: 'var(--ok)',
+                 series: [{ f: 'bat_pct', name: 'charge', color: 'var(--ok)', area: true }] },
+               { label: 'Current (mA)', min: 0, h: 80, series: [{ f: 'bat_ma', name: 'current', color: 'var(--muted)' }] }] },
+    temp: { title: 'Temperature', fmt: function (v) { return v.toFixed(1) + ' °C'; }, peak: 'cpu_c_max',
+      charts: [{ label: '°C', h: 170, series: [
+                 { f: 'cpu_c', name: 'CPU', color: 'var(--accent)' },
+                 { f: 'battery_c', name: 'battery', color: 'var(--ok)' },
+                 { f: 'board_c', name: 'board', color: 'var(--muted)' }] }] },
+    wifi: { title: 'Wi-Fi signal', fmt: function (v) { return v.toFixed(0) + ' dBm'; },
+      note: 'Closer to 0 is stronger: above −55 dBm is very good, below −80 dBm is weak.',
+      charts: [{ label: 'Signal (dBm)', h: 150, series: [{ f: 'wifi_rssi', name: 'signal', color: 'var(--accent)' }] }] },
+    peer: { title: 'Redmi 6 Pro response', fmt: function (v) { return v.toFixed(0) + ' ms'; },
+      note: 'How long the 6 Pro took to answer this phone’s check. Red bars = it did not answer.',
+      charts: [{ label: 'Response (ms)', min: 0, h: 150, band: function (r) { return r.peer_ok_min === 0; }, bandColor: 'var(--bad)', bandMin: 3, bandOpacity: .4,
+                 series: [{ f: 'peer_ms', name: 'response', color: 'var(--accent)', area: true }] }] }
+  };
+  function val(r, s) { var v = typeof s.f === 'function' ? s.f(r) : r[s.f]; return v == null || isNaN(v) ? null : +v; }
+  function clock(t, withDay) {
+    var d = new Date(t * 1000), hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    return withDay ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + hm : hm;
+  }
+
+  function drawChart(box, rows, c, span, bucket) {
+    var W = Math.max(260, box.clientWidth || 600), H = c.h || 150, L = 38, R = 6, T = 6, B = 16;
+    var now = Date.now() / 1000, t0 = now - span, pw = W - L - R, ph = H - T - B;
+    var all = [];
+    c.series.forEach(function (s) { rows.forEach(function (r) { var v = val(r, s); if (v != null) all.push(v); }); });
+    var lo = c.min != null ? c.min : Math.min.apply(null, all), hi = c.max != null ? c.max : Math.max.apply(null, all);
+    if (!all.length) { lo = c.min || 0; hi = c.max || 1; }
+    if (c.max == null) hi += (hi - lo) * 0.12 || 1;
+    if (c.min == null) lo -= (hi - lo) * 0.08 || 1;
+    var x = function (t) { return L + (t - t0) / span * pw; }, y = function (v) { return T + ph - (v - lo) / (hi - lo) * ph; };
+    var svg = '<g class="grid">';
+    for (var g = 0; g <= 3; g++) {
+      var gv = lo + (hi - lo) * g / 3, gy = y(gv);
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '"/>' +
+             '<text x="' + (L - 4) + '" y="' + (gy + 3) + '" text-anchor="end">' + (Math.abs(hi - lo) < 5 ? gv.toFixed(1) : Math.round(gv)) + '</text>';
+    }
+    svg += '</g><g class="xax">';
+    for (var k = 0; k <= 4; k++) {
+      var tt = t0 + span * k / 4;
+      svg += '<text x="' + x(tt) + '" y="' + (H - 3) + '" text-anchor="' + (k === 0 ? 'start' : k === 4 ? 'end' : 'middle') + '">' + (k === 4 ? 'now' : clock(tt, span > 86400)) + '</text>';
+    }
+    svg += '</g>';
+    if (c.band) rows.forEach(function (r) {
+      if (c.band(r)) svg += '<rect x="' + x(r.ts) + '" y="' + T + '" width="' + Math.max(c.bandMin || 1, bucket / span * pw) + '" height="' + ph + '" fill="' + c.bandColor + '" fill-opacity="' + (c.bandOpacity || .14) + '"/>';
+    });
+    c.series.forEach(function (s) {
+      var segs = [], cur = [], prevT = null;
+      rows.forEach(function (r) {
+        var v = val(r, s);
+        if (v == null || (prevT != null && r.ts - prevT > bucket * 2.5)) { if (cur.length) segs.push(cur); cur = []; }
+        if (v != null) cur.push([x(r.ts + bucket / 2), y(Math.max(lo, Math.min(hi, v)))]);
+        prevT = r.ts;
+      });
+      if (cur.length) segs.push(cur);
+      segs.forEach(function (sg) {
+        var d = sg.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
+        if (sg.length === 1) d += 'h1';
+        if (s.area) svg += '<path d="' + d + 'L' + sg[sg.length - 1][0].toFixed(1) + ' ' + (T + ph) + 'L' + sg[0][0].toFixed(1) + ' ' + (T + ph) + 'Z" fill="' + s.color + '" fill-opacity=".13"/>';
+        svg += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + (s.dash ? 1.2 : 1.8) + '"' + (s.dash ? ' stroke-dasharray="3 3"' : '') + ' stroke-linejoin="round"/>';
+      });
+    });
+    svg += '<line class="hair" y1="' + T + '" y2="' + (T + ph) + '" stroke="var(--muted)" stroke-width="1" style="display:none"/>';
+    var legend = '<div class="cl"><span>' + c.label + '</span>' + (c.series.length > 1 ? c.series.map(function (s) {
+      return '<span><i style="background:' + s.color + '"></i>' + s.name + '</span>'; }).join('') : '') + '</div>';
+    box.innerHTML = legend + '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '">' + svg + '</svg><div class="tip"></div>';
+    var el = box.querySelector('svg'), tip = box.querySelector('.tip'), hair = el.querySelector('.hair');
+    function move(ev) {
+      var pt = ev.touches ? ev.touches[0] : ev, rect = el.getBoundingClientRect();
+      var px = (pt.clientX - rect.left) / rect.width * W, t = t0 + (px - L) / pw * span, best = null;
+      rows.forEach(function (r) { if (!best || Math.abs(r.ts + bucket / 2 - t) < Math.abs(best.ts + bucket / 2 - t)) best = r; });
+      if (!best || px < L) { tip.style.display = 'none'; hair.style.display = 'none'; return; }
+      var hx = x(best.ts + bucket / 2);
+      hair.setAttribute('x1', hx); hair.setAttribute('x2', hx); hair.style.display = '';
+      tip.innerHTML = clock(best.ts, span > 86400) + c.series.map(function (s) {
+        var v = val(best, s); return '<br>' + s.name + ': ' + (v == null ? '–' : v.toFixed(s.fmt || (Math.abs(v) < 10 ? 1 : 0)));
+      }).join('');
+      tip.style.display = 'block';
+      var left = hx / W * rect.width + 10;
+      if (left + tip.offsetWidth > rect.width) left = hx / W * rect.width - tip.offsetWidth - 10;
+      tip.style.left = left + 'px'; tip.style.top = '18px';
+    }
+    function leave() { tip.style.display = 'none'; hair.style.display = 'none'; }
+    el.addEventListener('mousemove', move); el.addEventListener('touchmove', move, { passive: true });
+    el.addEventListener('touchstart', move, { passive: true }); el.addEventListener('mouseleave', leave);
+  }
+
+  function renderHist() {
+    var m = METRICS[histKey], h = histData;
+    if (!m || !h) return;
+    var rows = h.rows.map(function (a) { var o = {}; h.fields.forEach(function (f, i) { o[f] = a[i]; }); return o; });
+    var span = { '1h': 3600, '6h': 21600, '24h': 86400, '7d': 604800 }[h.range] || 3600;
+    var main = m.charts[0].series[0], vals = rows.map(function (r) { return val(r, main); }).filter(function (v) { return v != null; });
+    var peaks = m.peak ? rows.map(function (r) { return r[m.peak]; }).filter(function (v) { return v != null; }) : vals;
+    var lows = m.low ? rows.map(function (r) { return r[m.low]; }).filter(function (v) { return v != null; }) : vals;
+    var st = vals.length ? [['now', vals[vals.length - 1]], ['low', Math.min.apply(null, lows)],
+      ['average', vals.reduce(function (a, b) { return a + b; }, 0) / vals.length], ['high', Math.max.apply(null, peaks)]] : [];
+    $('hist-stats').innerHTML = st.length ? st.map(function (p) { return '<div><span>' + p[0] + '</span><b>' + m.fmt(p[1]) + '</b></div>'; }).join('')
+      : '<div style="grid-column:1/-1"><b>No readings yet</b><span>one is saved every minute</span></div>';
+    var box = $('hist-charts'); box.innerHTML = '';
+    m.charts.forEach(function (c) { var d = document.createElement('div'); d.className = 'chart'; box.appendChild(d); drawChart(d, rows, c, span, h.bucket_s); });
+    var have = h.since ? (Date.now() / 1000 - h.since) / 3600 : 0;
+    $('hist-note').textContent = (m.note ? m.note + ' ' : '') + (h.bucket_s > 60 ? 'Each point averages ' + Math.round(h.bucket_s / 60) + ' min. ' : '') +
+      (have < span / 3600 ? 'History so far: ' + (have < 1 ? Math.round(have * 60) + ' min' : have.toFixed(1) + ' h') + ' (7 days are kept).' : '');
+  }
+  function loadHist() {
+    get('api/history?range=' + histRange, function (e, h) { if (!e) { histData = h; renderHist(); } });
+  }
+  function openHist(key) {
+    if (!METRICS[key]) return;
+    histKey = key; histData = null;
+    $('hist-title').textContent = METRICS[key].title;
+    $('hist-stats').innerHTML = ''; $('hist-charts').innerHTML = ''; $('hist-note').textContent = 'loading…';
+    [].forEach.call($('hist-ranges').children, function (b) { b.className = b.getAttribute('data-r') === histRange ? 'on' : ''; });
+    var d = $('hist');
+    if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
+    $('hist-close').focus();  // not the first range button, which would look selected
+    loadHist();
+    clearInterval(histTimer); histTimer = setInterval(loadHist, 60000);
+  }
+  function closeHist() { var d = $('hist'); if (d.close) d.close(); else d.removeAttribute('open'); clearInterval(histTimer); histKey = null; }
+  $('hist-ranges').addEventListener('click', function (ev) {
+    var r = ev.target.getAttribute && ev.target.getAttribute('data-r'); if (!r) return;
+    histRange = r; try { localStorage.setItem('r4-range', r); } catch (e) {}
+    [].forEach.call(this.children, function (b) { b.className = b === ev.target ? 'on' : ''; });
+    loadHist();
+  });
+  $('hist-close').addEventListener('click', closeHist);
+  $('hist').addEventListener('close', function () { clearInterval(histTimer); histKey = null; });
+  $('hist').addEventListener('click', function (ev) { if (ev.target === this) closeHist(); });  // tap outside closes
+  try { histRange = localStorage.getItem('r4-range') || '1h'; } catch (e) {}
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-h]'); if (t) openHist(t.getAttribute('data-h'));
+  });
+  document.addEventListener('keydown', function (ev) {
+    var k = ev.target.getAttribute && ev.target.getAttribute('data-h');
+    if (k && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openHist(k); }
+  });
+  var resizeT; window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(renderHist, 150); });
 
   function get(url, cb) {
     var x = new XMLHttpRequest();
