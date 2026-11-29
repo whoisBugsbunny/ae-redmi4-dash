@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redmi 4 · watch</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --panel: #fffdf8; --ink: #1d1b18; --muted: #77716a; --line: #e4dfd4;
+    --accent: #d9622b; --ok: #2f8f5b; --warn: #c98a12; --bad: #c8352e; --track: #ece7dc;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151412; --panel: #1e1c19; --ink: #f1ece3; --muted: #9a9389; --line: #2e2b26; --track: #2c2924; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+           border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  h1 small { font-weight: 500; color: var(--muted); font-size: 14px; margin-left: 6px; }
+  .meta { font-family: var(--mono); font-size: 12.5px; color: var(--muted); text-align: right; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 6px; vertical-align: 1px; }
+  .dot.live { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+  .dot.dead { background: var(--bad); }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 26px 0 10px; font-weight: 600; }
+  .gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .gauges { grid-template-columns: repeat(2, 1fr); } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .gauge { text-align: center; }
+  .gauge svg { width: 100%; max-width: 128px; display: block; margin: 0 auto 4px; }
+  .gauge .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .gauge .sub { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 2px; min-height: 1.4em; }
+  .ring-track { stroke: var(--track); }
+  .ring-val { stroke: var(--ok); transition: stroke-dashoffset .6s ease, stroke .3s; }
+  .ring-num { font: 700 22px var(--mono); fill: var(--ink); }
+  .ring-unit { font: 500 10px var(--mono); fill: var(--muted); }
+  .row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+  .cores { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-items: end; height: 110px; }
+  .core { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+  .core .bar { width: 100%; background: var(--track); border-radius: 6px; flex: 1; position: relative; overflow: hidden; }
+  .core .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); border-radius: 6px; transition: height .5s ease; }
+  .core span { font: 11px var(--mono); color: var(--muted); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; margin: 0; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; font-family: var(--mono); text-align: right; }
+  .peer-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .peer-state { font: 700 20px var(--mono); }
+  .peer-state.up { color: var(--ok); } .peer-state.down { color: var(--bad); } .peer-state.idle { color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .chip { font: 12.5px var(--mono); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: var(--bg); }
+  .chip.bad { border-color: var(--bad); color: var(--bad); }
+  .beat { display: flex; gap: 1px; height: 34px; align-items: stretch; margin-top: 6px; }
+  .beat i { flex: 1; border-radius: 2px; background: var(--track); min-width: 1px; }
+  .beat i.ok { background: var(--ok); } .beat i.no { background: var(--bad); } .beat i.part { background: var(--warn); }
+  .beat-axis { display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--muted); margin-top: 4px; }
+  .note { font-size: 13px; color: var(--muted); }
+  .note code { font-family: var(--mono); background: var(--track); padding: 1px 5px; border-radius: 4px; }
+  .err { color: var(--bad); font-size: 13px; }
+  footer { margin-top: 30px; font: 12px var(--mono); color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Redmi 4 <small>watch node</small></h1>
+    <div class="meta"><span class="dot" id="live"></span><span id="ip">connecting…</span><br><span id="uptime">&nbsp;</span></div>
+  </header>
+
+  <h2>This phone</h2>
+  <div class="gauges">
+    <div class="panel gauge" id="g-cpu"></div>
+    <div class="panel gauge" id="g-ram"></div>
+    <div class="panel gauge" id="g-disk"></div>
+    <div class="panel gauge" id="g-bat"></div>
+  </div>
+
+  <div class="row" style="margin-top:12px">
+    <div class="panel">
+      <h2 style="margin-top:0">Cores · busy %</h2>
+      <div class="cores" id="cores"></div>
+    </div>
+    <div class="panel">
+      <h2 style="margin-top:0">Details</h2>
+      <dl class="kv" id="details"></dl>
+    </div>
+  </div>
+
+  <h2>Redmi 6 Pro server</h2>
+  <div class="panel" id="peer">
+    <div class="peer-head">
+      <div class="peer-state idle" id="peer-state">—</div>
+      <div class="note" id="peer-when"></div>
+    </div>
+    <div class="chips" id="peer-chips"></div>
+    <div class="beat" id="beat"></div>
+    <div class="beat-axis"><span>24 h ago</span><span id="peer-pct"></span><span>now</span></div>
+  </div>
+
+  <footer id="foot">refreshes every 5 s</footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var C = 2 * Math.PI * 42;
+
+  function gauge(el, label) {
+    el.innerHTML =
+      '<svg viewBox="0 0 100 100"><circle class="ring-track" cx="50" cy="50" r="42" fill="none" stroke-width="9"/>' +
+      '<circle class="ring-val" cx="50" cy="50" r="42" fill="none" stroke-width="9" stroke-linecap="round" ' +
+      'transform="rotate(-90 50 50)" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/>' +
+      '<text class="ring-num" x="50" y="54" text-anchor="middle">–</text>' +
+      '<text class="ring-unit" x="50" y="68" text-anchor="middle">%</text></svg>' +
+      '<div class="lbl">' + label + '</div><div class="sub"></div>';
+  }
+  function setGauge(el, pct, sub, reverse) {
+    var v = el.querySelector('.ring-val'), n = el.querySelector('.ring-num');
+    if (pct == null || isNaN(pct)) { n.textContent = '–'; v.style.strokeDashoffset = C; }
+    else {
+      var p = Math.max(0, Math.min(100, pct));
+      v.style.strokeDashoffset = C * (1 - p / 100);
+      n.textContent = Math.round(p);
+      var bad = reverse ? p < 15 : p >= 90, warn = reverse ? p < 30 : p >= 75;
+      v.style.stroke = bad ? 'var(--bad)' : warn ? 'var(--warn)' : (reverse ? 'var(--ok)' : 'var(--accent)');
+    }
+    el.querySelector('.sub').textContent = sub || '';
+  }
+  function gb(b) { return b == null ? '?' : (b / 1073741824).toFixed(b > 10737418240 ? 0 : 1) + ' GB'; }
+  function dur(s) {
+    if (s == null) return '?';
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    return d ? d + 'd ' + h + 'h' : h ? h + 'h ' + m + 'm' : m + 'm';
+  }
+  function ago(t) { var s = Math.round(Date.now() / 1000 - t); return s < 60 ? s + ' s ago' : Math.round(s / 60) + ' min ago'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  gauge($('g-cpu'), 'CPU'); gauge($('g-ram'), 'Memory'); gauge($('g-disk'), 'Storage'); gauge($('g-bat'), 'Battery');
+
+  function renderStats(s) {
+    var d = s.device || {};
+    $('title').innerHTML = esc(d.model || 'Redmi 4') + ' <small>' + esc(d.codename || '') + ' · watch node</small>';
+    $('ip').textContent = (s.ip || '?') + ':' + s.port;
+    $('uptime').textContent = 'phone up ' + dur(s.uptime_s) + ' · server ' + dur(s.server_uptime_s);
+
+    var c = s.cpu || {};
+    var mhz = (c.core_mhz || []).filter(function (x) { return x; });
+    var avgMhz = mhz.length ? Math.round(mhz.reduce(function (a, b) { return a + b; }, 0) / mhz.length) : null;
+    setGauge($('g-cpu'), c.busy_pct, c.busy_pct == null ? 'measuring…' : (avgMhz ? (avgMhz / 1000).toFixed(2) + ' GHz avg' : ''));
+
+    var m = s.memory || {};
+    var ramPct = m.total && m.available != null ? 100 * (1 - m.available / m.total) : null;
+    setGauge($('g-ram'), ramPct, gb(m.total - m.available) + ' / ' + gb(m.total));
+
+    var st = s.storage || {};
+    setGauge($('g-disk'), st.total ? 100 * (1 - st.free / st.total) : null, gb(st.free) + ' free');
+
+    var b = s.battery || {};
+    var bsub = b.error ? 'not readable' : (b.status || '').toLowerCase().replace('_', ' ') + (b.temperature != null ? ' · ' + b.temperature.toFixed(0) + '°C' : '');
+    setGauge($('g-bat'), b.percentage, bsub, true);
+
+    var cores = $('cores'), busy = c.core_busy || [], n = c.cores || busy.length;
+    if (cores.children.length !== n) {
+      cores.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
+      cores.innerHTML = '';
+      for (var i = 0; i < n; i++) cores.insertAdjacentHTML('beforeend', '<div class="core"><div class="bar"><div class="fill"></div></div><span>' + i + '</span></div>');
+    }
+    for (var j = 0; j < n; j++) {
+      var f = cores.children[j].querySelector('.fill'), v = busy[j];
+      f.style.height = (v == null ? 0 : Math.max(2, v)) + '%';
+      cores.children[j].title = v == null ? 'core ' + j + ': off' : 'core ' + j + ': ' + v + '% busy · ' + (c.core_mhz[j] || '?') + ' MHz';
+    }
+
+    var t = s.temps || {};
+    var rows = [
+      ['Android', (d.android || '?') + (d.miui ? ' · MIUI ' + d.miui.replace(/^V/, '') : '')],
+      ['Load', c.load ? c.load.join('  ') : 'blocked'],
+      ['CPU temp', t.cpu_c != null ? t.cpu_c + ' °C' : '?'],
+      ['Battery', b.voltage_mv ? (b.voltage_mv / 1000).toFixed(2) + ' V' + (b.current_ma != null ? ' · ' + b.current_ma + ' mA' : '') : (b.error ? 'needs Termux:API' : '?')],
+      ['Swap', m.swap_total ? gb(m.swap_total - m.swap_free) + ' / ' + gb(m.swap_total) : 'none'],
+      ['Top speed', c.max_mhz ? (c.max_mhz / 1000).toFixed(2) + ' GHz' : '?']
+    ];
+    $('details').innerHTML = rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
+  }
+
+  function renderPeer(p) {
+    var st = $('peer-state'), chips = $('peer-chips');
+    if (!p.configured) {
+      st.className = 'peer-state idle'; st.textContent = 'not set up';
+      $('peer-when').innerHTML = 'Add <code>PEER_URL=http://&lt;6 Pro IP&gt;:8080/api/stats</code> to <code>~/.ae-redmi4-watch.env</code>, then restart.';
+      chips.innerHTML = ''; $('beat').innerHTML = ''; return;
+    }
+    var l = p.last;
+    if (!l) { st.className = 'peer-state idle'; st.textContent = 'first check…'; return; }
+    st.className = 'peer-state ' + (l.ok ? 'up' : 'down');
+    st.textContent = l.ok ? 'UP · ' + l.ms + ' ms' : 'DOWN · ' + (l.error || 'no answer');
+    $('peer-when').textContent = 'checked ' + ago(l.t) + ' · every ' + p.every_s + ' s';
+    var c = [];
+    if (l.ok) {
+      c.push('<span class="chip">up ' + dur(l.uptime_s) + '</span>');
+      if (l.battery != null) c.push('<span class="chip' + (l.battery <= 20 && !l.charging ? ' bad' : '') + '">battery ' + l.battery + '%' + (l.charging ? ' ⚡' : '') + '</span>');
+      if (l.cpu_c != null) c.push('<span class="chip' + (l.cpu_c >= 70 ? ' bad' : '') + '">cpu ' + l.cpu_c + ' °C</span>');
+      if (l.ram_pct != null) c.push('<span class="chip">ram ' + l.ram_pct + '%</span>');
+      c.push('<span class="chip' + (l.down && l.down.length ? ' bad' : '') + '">services ' + l.services_up + '/' + l.services_total + '</span>');
+      (l.down || []).forEach(function (n) { c.push('<span class="chip bad">✕ ' + esc(n) + '</span>'); });
+    }
+    chips.innerHTML = c.join('');
+
+    // 24 h strip in 96 slots of 15 min: green = all checks ok, amber = some failed, red = all failed, grey = no data
+    var now = Date.now() / 1000, slots = 96, w = 86400 / slots, ok = [], tot = [];
+    for (var i = 0; i < slots; i++) { ok[i] = 0; tot[i] = 0; }
+    p.checks.forEach(function (k) {
+      var idx = slots - 1 - Math.floor((now - k[0]) / w);
+      if (idx >= 0 && idx < slots) { tot[idx]++; if (k[1]) ok[idx]++; }
+    });
+    var html = '';
+    for (var s = 0; s < slots; s++) {
+      var cls = !tot[s] ? '' : ok[s] === tot[s] ? 'ok' : ok[s] ? 'part' : 'no';
+      html += '<i class="' + cls + '"></i>';
+    }
+    $('beat').innerHTML = html;
+    $('peer-pct').textContent = p.uptime_pct != null ? p.uptime_pct + '% up (' + p.checks.length + ' checks)' : '';
+  }
+
+  function get(url, cb) {
+    var x = new XMLHttpRequest();
+    x.open('GET', url); x.timeout = 8000;
+    x.onload = function () { try { cb(null, JSON.parse(x.responseText)); } catch (e) { cb(e); } };
+    x.onerror = x.ontimeout = function () { cb(new Error('offline')); };
+    x.send();
+  }
+  function tick() {
+    get('api/stats', function (e, s) {
+      $('live').className = 'dot ' + (e ? 'dead' : 'live');
+      if (e) { $('foot').textContent = 'lost contact · retrying'; return; }
+      renderStats(s);
+      $('foot').textContent = 'updated ' + new Date().toLocaleTimeString() + ' · refreshes every 5 s';
+    });
+    get('api/peer', function (e, p) { if (!e) renderPeer(p); });
+  }
+  tick();
+  setInterval(tick, 5000);
+})();
+</script>
+</body>
+</html>
