@@ -69,6 +69,29 @@
   .sleg i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 5px; }
   .slog tbody tr { cursor: pointer; } .slog tbody tr:hover td { background: var(--track); }
   .slog tbody tr.sel td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  /* Diary bot */
+  .dtop { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; margin-top: 8px; }
+  .bot-head { display: flex; align-items: center; gap: 10px; }
+  .bot-face { width: 42px; height: 42px; border-radius: 12px; background: var(--ink); color: var(--panel); display: grid; place-items: center; flex: none; }
+  .bot-face svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bot-face.ok { background: var(--ok); color: #fff; } .bot-face.bad { background: var(--bad); color: #fff; }
+  .big2 { font: 700 22px var(--mono); line-height: 1.1; }
+  .say { font-size: 13px; line-height: 1.45; margin-top: 4px; }
+  .days { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .days th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; padding: 4px 6px; white-space: nowrap; }
+  .days td { padding: 5px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  .days td.n { font-family: var(--mono); white-space: nowrap; }
+  .days tr { cursor: pointer; } .days tbody tr:hover td { background: var(--track); }
+  .days tr.sel td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { display: grid; grid-template-columns: 46px 14px 1fr; gap: 6px; padding: 4px 0; align-items: start; }
+  .tl .tm { font: 12px var(--mono); color: var(--muted); }
+  .tl .dot2 { width: 9px; height: 9px; border-radius: 50%; margin-top: 4px; background: var(--muted); }
+  .tl .good .dot2 { background: var(--ok); } .tl .warn .dot2 { background: var(--warn); } .tl .bad .dot2 { background: var(--bad); }
+  .tl .bad .tx { color: var(--bad); }
+  .tl h5 { margin: 8px 0 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  @media (max-width: 860px) { .dtop { grid-template-columns: 1fr 1fr; } .dtop .today { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .dtop { grid-template-columns: 1fr; } .days .hide-s { display: none; } }
   .linkbtn { background: none; border: 0; color: var(--muted); font: 11px var(--mono); cursor: pointer; text-decoration: underline; padding: 0; }
   @media (max-width: 760px) { .speed-top { grid-template-columns: 1fr; } .sbar { width: 40px; } }
   .grid { display: grid; gap: 8px; margin-top: 8px; }
@@ -223,6 +246,7 @@
   <div class="logo"><b>R4</b><span> · watch</span></div>
   <a href="#/" data-view="dash" title="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
   <a href="#/speed" data-view="speed" title="Speed test"><svg viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg><span>Speed test</span></a>
+  <a href="#/diary" data-view="diary" title="Diary bot"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1"/><path d="M9.5 12v1M14.5 12v1"/><path d="M9.5 16h5"/><path d="M3 12v2M21 12v2"/></svg><span>Diary bot</span></a>
   <div class="soon">More pages coming</div>
 </nav>
 <div class="wrap">
@@ -304,6 +328,39 @@
         <div class="note" id="sg-link" style="margin-top:6px"></div>
         <div class="note" style="margin-top:4px">Measures the hotspot between the device you're on and the Redmi 4; no internet is used.
           Each test sizes itself to last about 6 seconds. Results depend on where both phones are.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-diary" hidden>
+    <div class="dtop">
+      <div class="panel">
+        <div class="bot-head">
+          <div class="bot-face" id="bot-face"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1"/><path d="M9.5 12v1M14.5 12v1"/><path d="M9.5 16h5"/></svg></div>
+          <div><div class="ttl" style="margin:0">Diary bot</div><div class="big2" id="bot-state">…</div></div>
+        </div>
+        <div class="say" id="bot-say">Keeps a diary of this phone and the Redmi 6 Pro, all offline: it works while you're out with the hotspot.</div>
+      </div>
+      <div class="panel">
+        <div class="ttl">Battery forecast</div>
+        <div class="big2" id="fc-main">…</div>
+        <div class="say" id="fc-say"></div>
+      </div>
+      <div class="panel today">
+        <div class="ttl">Today so far <em id="today-n"></em></div>
+        <div class="say" id="today-say">…</div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <div class="ttl">Day by day <em>tap a day to see its events</em></div>
+        <div id="days" style="overflow-x:auto"></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <div class="ttl">What happened <em id="tl-when"></em></div>
+        <div id="tl"></div>
       </div>
     </div>
   </section>
@@ -460,6 +517,11 @@
     }
     var l = p.last;
     if (!l) { st.className = 'pstate idle'; st.textContent = 'first check…'; return; }
+    if (l.away) {
+      st.className = 'pstate idle'; st.textContent = '○ NO WI-FI · not checking';
+      $('peer-when').textContent = 'the hotspot is away; checks resume when it is back';
+      chips.innerHTML = ''; return;
+    }
     st.className = 'pstate ' + (l.ok ? 'up' : 'down');
     st.textContent = l.ok ? '● UP · ' + l.ms + ' ms' : '● DOWN · ' + (l.error || 'no answer');
     $('peer-when').textContent = 'checked ' + ago(l.t) + ' · every ' + p.every_s + ' s';
@@ -788,20 +850,88 @@
     get('api/peer', function (e, p) { if (!e) renderPeer(p); });
   }
   // ---------- pages: left navigation (#/ = Dashboard, #/speed = Speed test) ----------
-  var VIEWS = { '': 'dash', 'speed': 'speed' }, view = 'dash', testing = false;
+  var VIEWS = { '': 'dash', 'speed': 'speed', 'diary': 'diary' }, view = 'dash', testing = false;
   function showView() {
     var key = (location.hash.replace(/^#\/?/, '') || '').split('?')[0];
     view = VIEWS[key] || 'dash';
     $('view-dash').hidden = view !== 'dash';
     $('view-speed').hidden = view !== 'speed';
+    $('view-diary').hidden = view !== 'diary';
     [].forEach.call(document.querySelectorAll('.side a[data-view]'), function (a) {
       var on = a.getAttribute('data-view') === view;
       a.className = on ? 'on' : ''; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    document.title = view === 'speed' ? 'Speed test · Redmi 4' : 'Redmi 4 · watch';
+    document.title = view === 'speed' ? 'Speed test · Redmi 4' : view === 'diary' ? 'Diary bot · Redmi 4' : 'Redmi 4 · watch';
+    if (view === 'diary') loadDiary();
     if (view === 'speed') { renderSpeedLog(); requestAnimationFrame(function () { drawSpeedGraph(shownRun); }); }
   }
   window.addEventListener('hashchange', showView);
+
+  // ---------- Diary bot page ----------
+  var diaryData = null, diaryDay = null, diaryTimer = null;
+  function dayLabel(day) {
+    var d = new Date(day + 'T00:00:00'), today = new Date(); today.setHours(0, 0, 0, 0);
+    var diff = Math.round((today - d) / 86400000);
+    return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function hm(min) { min = Math.round(min || 0); var h = Math.floor(min / 60), m = min % 60; return h ? h + 'h ' + m + 'm' : m + 'm'; }
+  function loadDiary() {
+    get('api/diary', function (e, d) { if (!e) { diaryData = d; renderDiary(); } });
+    clearInterval(diaryTimer);
+    diaryTimer = setInterval(function () { if (view === 'diary') get('api/diary', function (e, d) { if (!e) { diaryData = d; renderDiary(); } }); else clearInterval(diaryTimer); }, 30000);
+  }
+  function renderDiary() {
+    var d = diaryData;
+    if (!d || !d.ready) {
+      $('bot-state').textContent = 'starting'; $('bot-face').className = 'bot-face';
+      $('bot-say').textContent = 'The bot has not written its diary yet. It reads the minute readings every 5 minutes.';
+      return;
+    }
+    var b = d.bot || {}, age = b.last_run ? Date.now() / 1000 - b.last_run : 1e9, ok = age < (b.every_s || 300) * 3;
+    $('bot-face').className = 'bot-face ' + (ok ? 'ok' : 'bad');
+    $('bot-state').textContent = ok ? 'running' : 'stalled';
+    $('bot-say').textContent = (ok ? 'Last wrote ' + ago(b.last_run) + ', every ' + Math.round((b.every_s || 300) / 60) + ' min. '
+      : 'Has not written for ' + hm(age / 60) + '. ') + 'Works offline, so it keeps going while you’re out with the hotspot. v' + (b.version || '?');
+    var f = d.forecast;
+    if (!f) { $('fc-main').textContent = '–'; $('fc-say').textContent = 'Needs a few readings first.'; }
+    else {
+      $('fc-main').textContent = (f.hours != null ? (f.charging ? 'full in ' : 'empty in ') + hm(f.hours * 60) : Math.round(f.pct) + '%');
+      $('fc-say').textContent = Math.round(f.pct) + '% now, ' + (f.charging ? 'charging' : 'on battery') +
+        (f.rate != null ? ' · ' + (f.rate > 0 ? '+' : '') + f.rate.toFixed(2) + '% per hour over the last ' + f.over_h + ' h' : '') + '. ' +
+        (f.rate == null ? f.note + '.' : '');
+    }
+    var days = d.days || [], today = days[0] && days[0].day === localDay(Date.now() / 1000) ? days[0] : null;
+    if (!today) { $('today-n').textContent = ''; $('today-say').textContent = 'Nothing recorded yet today.'; }
+    if (today) {
+      $('today-n').textContent = hm(today.minutes) + ' recorded';
+      $('today-say').innerHTML = esc(today.headline) +
+        '<div class="pchips" style="margin-top:6px">' + [
+          'Wi-Fi ' + hm(today.wifi_min), today.peer_up_pct != null ? '6 Pro ' + Math.round(today.peer_up_pct) + '% up' : null,
+          'battery −' + today.battery_used + '%' + (today.battery_charged ? ' / +' + today.battery_charged + '%' : ''),
+          today.temp_max != null ? 'max ' + Math.round(today.temp_max) + ' °C' : null, today.events + ' events'
+        ].filter(Boolean).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('') + '</div>';
+    }
+    $('days').innerHTML = days.length ? '<table class="days"><thead><tr><th>Day</th><th>Summary</th><th class="hide-s">Wi-Fi</th><th class="hide-s">6 Pro</th><th>Battery</th><th class="hide-s">Max °C</th></tr></thead><tbody>' +
+      days.map(function (x) {
+        return '<tr data-day="' + x.day + '"' + (diaryDay === x.day ? ' class="sel"' : '') + '><td class="n">' + esc(dayLabel(x.day)) + '</td><td>' + esc(x.headline) +
+          '</td><td class="n hide-s">' + hm(x.wifi_min) + '</td><td class="n hide-s">' + (x.peer_up_pct != null ? Math.round(x.peer_up_pct) + '%' : '–') +
+          '</td><td class="n">−' + x.battery_used + '%' + (x.battery_charged ? ' +' + x.battery_charged + '%' : '') + '</td><td class="n hide-s">' + (x.temp_max != null ? Math.round(x.temp_max) : '–') + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<div class="sub">No days yet.</div>';
+    var evs = (d.events || []).filter(function (e) { return !diaryDay || localDay(e.ts) === diaryDay; });
+    $('tl-when').textContent = diaryDay ? dayLabel(diaryDay) + ' · ' + evs.length + ' events · tap the day again to show all' : 'last 7 days, newest first';
+    var html = '', cur = null;
+    evs.forEach(function (e) {
+      var dk = localDay(e.ts);
+      if (dk !== cur) { html += (cur ? '</ul>' : '') + '<h5>' + esc(dayLabel(dk)) + '</h5><ul class="tl">'; cur = dk; }
+      html += '<li class="' + esc(e.level) + '"><span class="tm">' + clock(e.ts) + '</span><span class="dot2"></span><span class="tx">' + esc(e.text) + '</span></li>';
+    });
+    $('tl').innerHTML = html ? html + '</ul>' : '<div class="sub">Nothing happened yet — the bot notes Wi-Fi coming and going, the 6 Pro going down, charging, low battery, heat and restarts.</div>';
+  }
+  function localDay(ts) { var d = new Date(ts * 1000); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  $('days').addEventListener('click', function (ev) {
+    var tr = ev.target.closest && ev.target.closest('tr[data-day]'); if (!tr) return;
+    var dd = tr.getAttribute('data-day'); diaryDay = diaryDay === dd ? null : dd; renderDiary();
+  });
 
   // ---------- Wi-Fi speed test: this device <-> the Redmi 4, nothing leaves the hotspot ----------
   var GC = Math.PI * 80;  // half-circle gauge length (r = 80)
