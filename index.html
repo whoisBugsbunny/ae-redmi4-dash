@@ -61,6 +61,14 @@
   .slog td { padding: 4px 6px; border-top: 1px solid var(--line); font-family: var(--mono); white-space: nowrap; }
   .sbar { display: inline-block; width: 70px; height: 6px; background: var(--track); border-radius: 3px; margin-right: 6px; vertical-align: 1px; overflow: hidden; }
   .sbar i { display: block; height: 100%; background: var(--accent); }
+  .sgraph { position: relative; }
+  .sgraph svg { display: block; width: 100%; }
+  .sgraph .ax text { font: 10px var(--mono); fill: var(--muted); } .sgraph .ax line { stroke: var(--line); }
+  .sgraph .empty { font-size: 12px; color: var(--muted); padding: 30px 0; text-align: center; }
+  .sleg { display: flex; gap: 14px; flex-wrap: wrap; font: 11px var(--mono); color: var(--muted); }
+  .sleg i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 5px; }
+  .slog tbody tr { cursor: pointer; } .slog tbody tr:hover td { background: var(--track); }
+  .slog tbody tr.sel td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .linkbtn { background: none; border: 0; color: var(--muted); font: 11px var(--mono); cursor: pointer; text-decoration: underline; padding: 0; }
   @media (max-width: 760px) { .speed-top { grid-template-columns: 1fr; } .sbar { width: 40px; } }
   .grid { display: grid; gap: 8px; margin-top: 8px; }
@@ -279,6 +287,14 @@
         <div class="panel stile" id="st-ping"><div class="lbl">Ping</div><b>–</b><div class="s">10 tiny requests</div></div>
         <div class="panel stile" id="st-down"><div class="lbl">Download (Redmi 4 → you)</div><b>–</b><div class="s">up to 50 MB</div></div>
         <div class="panel stile" id="st-up"><div class="lbl">Upload (you → Redmi 4)</div><b>–</b><div class="s">up to 32 MB</div></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <div class="ttl">Speed during the test <em id="sgr-when"></em></div>
+        <div class="sleg"><span><i style="background:var(--accent)"></i>download</span><span><i style="background:var(--ok)"></i>upload</span>
+          <span><i style="background:repeating-linear-gradient(90deg,var(--muted) 0 3px,transparent 3px 6px)"></i>average</span></div>
+        <div class="sgraph" id="sgr"><div class="empty">Run a test to see the graph.</div></div>
       </div>
     </div>
     <div class="grid">
@@ -783,7 +799,7 @@
       a.className = on ? 'on' : ''; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     document.title = view === 'speed' ? 'Speed test · Redmi 4' : 'Redmi 4 · watch';
-    if (view === 'speed') renderSpeedLog();
+    if (view === 'speed') { renderSpeedLog(); requestAnimationFrame(function () { drawSpeedGraph(shownRun); }); }
   }
   window.addEventListener('hashchange', showView);
 
@@ -836,10 +852,53 @@
   function mbpsOf(bytes, secs) { return secs > 0 ? bytes * 8 / secs / 1e6 : 0; }
   function sizeFor(mbps, cap) { return Math.max(2, Math.min(cap, Math.round(mbps / 8 * 6))); }  // about 6 s of data, in MB
 
+  // Speed samples: one point per ~0.25 s of each main transfer (the probes aren't drawn).
+  var curRun = null, shownRun = null, drawPending = false;
+  function sampler(kind, onGauge) {
+    var lastB = 0, lastT = 0, list = curRun[kind] = [];
+    return function (b, s) {
+      onGauge(b, s);
+      if (s - lastT >= 0.25 && b > lastB) {
+        list.push([Math.round(s * 100) / 100, Math.round(mbpsOf(b - lastB, s - lastT) * 10) / 10]);
+        if (list.length > 60) list.splice(0, list.length - 60);
+        lastB = b; lastT = s;
+        if (!drawPending) { drawPending = true; requestAnimationFrame(function () { drawPending = false; drawSpeedGraph(curRun); }); }
+      }
+    };
+  }
+  function niceMax(v) { var steps = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 300, 500, 1000]; for (var i = 0; i < steps.length; i++) if (v <= steps[i]) return steps[i]; return Math.ceil(v / 500) * 500; }
+  function drawSpeedGraph(run) {
+    var box = $('sgr'); shownRun = run;
+    if (!run || !((run.ds || []).length || (run.us || []).length)) { box.innerHTML = '<div class="empty">Run a test to see the graph.</div>'; $('sgr-when').textContent = ''; return; }
+    $('sgr-when').textContent = run === curRun && testing ? 'live' : new Date(run.t * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + clock(run.t);
+    var W = Math.max(280, box.clientWidth || 600), H = 170, L = 34, R = 8, T = 8, B = 18, pw = W - L - R, ph = H - T - B;
+    var all = (run.ds || []).concat(run.us || []), tmax = 0, vmax = 0;
+    all.forEach(function (p) { tmax = Math.max(tmax, p[0]); vmax = Math.max(vmax, p[1]); });
+    tmax = Math.max(4, Math.ceil(tmax)); vmax = niceMax(Math.max(vmax, run.down || 0, run.up || 0) * 1.1);
+    var x = function (t) { return L + t / tmax * pw; }, y = function (v) { return T + ph - Math.min(v, vmax) / vmax * ph; };
+    var svg = '<g class="ax">';
+    for (var g = 0; g <= 4; g++) { var gv = vmax * g / 4; svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(gv) + '" y2="' + y(gv) + '"/><text x="' + (L - 4) + '" y="' + (y(gv) + 3) + '" text-anchor="end">' + Math.round(gv) + '</text>'; }
+    var tstep = tmax <= 8 ? 1 : tmax <= 20 ? 2 : 5;
+    for (var t = 0; t <= tmax; t += tstep) svg += '<text x="' + x(t) + '" y="' + (H - 4) + '" text-anchor="middle">' + t + 's</text>';
+    svg += '</g>';
+    [['ds', 'down', 'var(--accent)'], ['us', 'up', 'var(--ok)']].forEach(function (k) {
+      var pts = run[k[0]] || []; if (!pts.length) return;
+      var d = 'M' + x(0) + ' ' + y(0) + pts.map(function (p) { return 'L' + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); }).join('');
+      var last = pts[pts.length - 1];
+      svg += '<path d="' + d + 'L' + x(last[0]).toFixed(1) + ' ' + y(0) + 'Z" fill="' + k[2] + '" fill-opacity=".12"/>';
+      svg += '<path d="' + d + '" fill="none" stroke="' + k[2] + '" stroke-width="2" stroke-linejoin="round"/>';
+      var avg = run[k[1]];
+      if (avg != null) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(avg) + '" y2="' + y(avg) + '" stroke="' + k[2] + '" stroke-dasharray="4 4" stroke-width="1"/>' +
+        '<text x="' + (k[1] === 'up' ? L + 4 : W - R - 2) + '" y="' + (y(avg) - 4) + '" text-anchor="' + (k[1] === 'up' ? 'start' : 'end') + '" style="font:600 10.5px var(--mono);fill:' + k[2] + '">' + k[1] + ' avg ' + avg.toFixed(1) + '</text>';
+    });
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '">' + svg + '</svg>';
+  }
+
   function runSpeed() {
     if (testing) return;
     testing = true; $('sg-start').disabled = true; $('sg-start').textContent = 'Testing…';
-    var res = { t: Date.now() / 1000 };
+    var res = curRun = { t: Date.now() / 1000 };
+    drawSpeedGraph(null);
     stile('st-ping', '…', 'measuring'); stile('st-down', '–', 'waiting'); stile('st-up', '–', 'waiting');
     setGauge(0, 'Ping…');
     pingTest(10, function (e, med, jit) {
@@ -851,9 +910,9 @@
       xhr('GET', 'api/speed/down?mb=2&' + Math.random(), null, function (b, s) { setGauge(mbpsOf(b, s), 'Download'); }, function (e2, s2) {
         if (e2) return fail(e2, 'st-down');
         var mb = sizeFor(mbpsOf(2 * 1048576, s2), 50);
-        xhr('GET', 'api/speed/down?mb=' + mb + '&' + Math.random(), null, function (b, s) { setGauge(mbpsOf(b, s), 'Download · ' + mb + ' MB'); }, function (e3, s3) {
+        xhr('GET', 'api/speed/down?mb=' + mb + '&' + Math.random(), null, sampler('ds', function (b, s) { setGauge(mbpsOf(b, s), 'Download · ' + mb + ' MB'); }), function (e3, s3) {
           if (e3) return fail(e3, 'st-down');
-          res.down = mbpsOf(mb * 1048576, s3);
+          res.down = mbpsOf(mb * 1048576, s3); drawSpeedGraph(res);
           stile('st-down', res.down.toFixed(1) + '<small> Mbps</small>', mb + ' MB in ' + s3.toFixed(1) + ' s', 'done');
           // upload: same idea, capped at 32 MB (the server's limit)
           stile('st-up', '…', 'measuring', 'live');
@@ -861,11 +920,12 @@
           xhr('POST', 'api/speed/up', probe, function (b, s) { setGauge(mbpsOf(b, s), 'Upload'); }, function (e4, s4) {
             if (e4) return fail(e4, 'st-up');
             var umb = Math.min(32, sizeFor(mbpsOf(1048576, s4), 32)), body = randomBody(umb * 1048576);
-            xhr('POST', 'api/speed/up', body, function (b, s) { setGauge(mbpsOf(b, s), 'Upload · ' + umb + ' MB'); }, function (e5, s5) {
+            xhr('POST', 'api/speed/up', body, sampler('us', function (b, s) { setGauge(mbpsOf(b, s), 'Upload · ' + umb + ' MB'); }), function (e5, s5) {
               if (e5) return fail(e5, 'st-up');
               res.up = mbpsOf(umb * 1048576, s5);
               stile('st-up', res.up.toFixed(1) + '<small> Mbps</small>', umb + ' MB in ' + s5.toFixed(1) + ' s', 'done');
               setGauge(res.down, 'Done · showing download');
+              testing = false; drawSpeedGraph(res);
               saveRun(res); end();
             });
           });
@@ -888,11 +948,17 @@
     $('sp-log').innerHTML = '<table class="slog"><thead><tr><th>When</th><th>Ping</th><th>Download Mbps</th><th>Upload Mbps</th></tr></thead><tbody>' +
       l.map(function (r) {
         var d = new Date(r.t * 1000);
-        return '<tr><td>' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + clock(r.t) + '</td><td>' +
+        return '<tr data-i="' + l.indexOf(r) + '" title="Show this run\u2019s graph"' + (shownRun && shownRun.t === r.t ? ' class="sel"' : '') + '><td>' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + clock(r.t) + '</td><td>' +
           (r.ping != null ? r.ping.toFixed(0) + ' ms' : '–') + '</td><td>' + bar(r.down) + '</td><td>' + bar(r.up) + '</td></tr>';
       }).join('') + '</tbody></table>';
   }
   $('sg-start').addEventListener('click', runSpeed);
+  $('sp-log').addEventListener('click', function (ev) {
+    var tr = ev.target.closest && ev.target.closest('tr[data-i]'); if (!tr || testing) return;
+    drawSpeedGraph(speedLog()[+tr.getAttribute('data-i')]); renderSpeedLog();
+  });
+  window.addEventListener('resize', function () { if (shownRun && view === 'speed') drawSpeedGraph(shownRun); });
+  if (speedLog().length) shownRun = speedLog()[0];
   $('sp-clear').addEventListener('click', function () { try { localStorage.removeItem('r4-speed'); } catch (e) {} renderSpeedLog(); });
   setGauge(null, 'Ready');
   showView();
