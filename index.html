@@ -155,10 +155,10 @@
 
   footer { margin-top: 10px; font: 11px var(--mono); color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
-  @media (max-width: 860px) { .g3 { grid-template-columns: 1fr 1fr; } .g3 > .cores-panel { grid-column: 1 / -1; } .g4.details { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) { .g3 { grid-template-columns: 1fr 1fr; } .g3 > .cores-panel { grid-column: 1 / -1; } }
   @media (max-width: 560px) {
     .g4.stats { grid-template-columns: 1fr 1fr; }
-    .g3, .g4.details { grid-template-columns: 1fr; }
+    .g3 { grid-template-columns: 1fr; }
     .hchips { width: 100%; justify-content: flex-start; margin-left: 0; }
     header { flex-wrap: wrap; }
     .peer { grid-template-columns: 1fr; }
@@ -203,13 +203,6 @@
         <div class="axis"><span>24 h ago</span><span id="peer-pct"></span><span>now</span></div>
       </div>
     </div>
-  </div>
-
-  <div class="grid g4 details">
-    <div class="panel"><div class="ttl">Chip &amp; CPU</div><dl class="kv" id="d-chip"></dl></div>
-    <div class="panel"><div class="ttl">Software</div><dl class="kv" id="d-soft"></dl></div>
-    <div class="panel"><div class="ttl">Security &amp; memory</div><dl class="kv" id="d-sec"></dl></div>
-    <div class="panel"><div class="ttl">Hardware <em>spec sheet</em></div><dl class="kv" id="d-hw"></dl></div>
   </div>
 
   <dialog class="hist" id="hist" aria-labelledby="hist-title">
@@ -352,43 +345,7 @@
     ]);
   }
 
-  function renderDevice(x) {
-    dev = x;
-    var ch = x.chip || {}, cpu = x.cpu || {}, sw = x.software || {}, sec = x.security || {}, mem = x.memory || {};
-    var clusters = (cpu.clusters || []).map(function (k) { return ghz(k.max_mhz); });
-    var perCluster = clusters.length ? Math.round((cpu.cores || 0) / clusters.length) : 0;
-    kv('d-chip', [
-      ['Chip', (ch.name || '?') + (ch.code ? ' (' + ch.code + ')' : '')],
-      ['GPU', (ch.gpu || '?') + (ch.opengl_es ? ' · GLES ' + ch.opengl_es : '')],
-      ['Process', ch.process || '?'],
-      ['CPU', (cpu.cores || '?') + '× ' + (cpu.type || '?')],
-      ['Clusters', clusters.length ? clusters.map(function (g) { return perCluster + '× ' + g; }).join(' + ') : '?'],
-      ['Governor', cpu.governor || '?'],
-      ['ABI', (cpu.abi || '?').replace(/,/g, ', ')]
-    ]);
-    var patch = sw.security_patch || '', age = patch ? (Date.now() - Date.parse(patch)) / 31557600000 : 0;
-    kv('d-soft', [
-      ['Android', (sw.android || '?') + (sw.sdk ? ' (API ' + sw.sdk + ')' : '')],
-      ['MIUI', sw.build || sw.miui || '?'],
-      ['Security patch', patch ? patch + (age > 2 ? ' · ' + Math.floor(age) + ' y old' : '') : '?', age > 2 ? 'bad' : age > 1 ? 'warn' : ''],
-      ['Kernel', (sw.kernel || '?').split('-')[0] + ' · ' + (sw.arch || '')],
-      ['Built', (sw.build_date || '?').replace(/\s+\d\d:\d\d:\d\d\s+\w+/, '')],
-      ['Baseband', (sw.baseband || '?').split('-')[0]],
-      ['Termux · Python', (sw.termux || '?') + ' · ' + (sw.python || '?')]
-    ]);
-    kv('d-sec', [
-      ['Bootloader', sec.bootloader || '?', sec.bootloader === 'locked' ? 'good' : sec.bootloader ? 'warn' : ''],
-      ['Verified boot', sec.verified_boot || '?', sec.verified_boot === 'green' ? 'good' : ''],
-      ['Storage', sec.encryption || '?', sec.encryption === 'encrypted' ? 'good' : 'warn'],
-      ['Root', 'no (Termux unrooted)'],
-      ['RAM', gb(mem.ram), '', true],
-      ['Swap (zram)', gb(mem.swap)],
-      ['Screen density', x.display && x.display.density_dpi ? x.display.density_dpi + ' dpi' : '?']
-    ]);
-    var hw = [['Maker', (x.manufacturer || '?') + ' ' + (x.model || '')], ['Codename', x.codename || '?']];
-    (x.published || []).forEach(function (p) { hw.push([p[0].replace(' (design)', ''), p[1]]); });
-    kv('d-hw', hw);
-  }
+  function renderDevice(x) { dev = x; }  // specs live in the phone window (tap the photo); this keeps Wi-Fi for the header chip
 
   function renderPeer(p) {
     var st = $('peer-state'), chips = $('peer-chips');
