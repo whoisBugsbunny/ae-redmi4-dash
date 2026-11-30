@@ -18,12 +18,22 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .app { display: grid; grid-template-columns: 176px 1fr; min-height: 100vh; }
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
   .wrap { max-width: 1100px; width: 100%; margin: 0 auto; padding: 12px 12px 24px; min-width: 0; }
   .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 3px; padding: 12px 8px;
           border-right: 1px solid var(--line); background: var(--panel); }
-  .side .logo { font: 700 13px var(--mono); letter-spacing: .04em; padding: 4px 10px 12px; color: var(--muted); }
-  .side .logo b { color: var(--accent); }
+  /* phone card at the top of the sidebar */
+  .pcard { padding: 4px 4px 12px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .pcard .top { display: flex; align-items: center; gap: 9px; }
+  .pc-name { font-size: 17px; font-weight: 700; line-height: 1.15; }
+  .pc-name small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .pcard .sub { margin-top: 6px; font-size: 11.5px; }
+  .pc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .pc-clock { margin-top: 9px; padding: 7px 9px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); }
+  .pc-clock b { display: block; font: 700 20px var(--mono); letter-spacing: .02em; }
+  .pc-clock span { font: 11px var(--mono); color: var(--muted); }
+  .pc-clock .skew { color: var(--warn); }
+  .mhead { display: none; }
   .side a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--ink);
             text-decoration: none; font-weight: 500; }
   .side a:hover { background: var(--track); }
@@ -32,10 +42,15 @@
   .side .soon { margin-top: auto; font-size: 11px; color: var(--muted); padding: 8px 10px; border-top: 1px dashed var(--line); }
   @media (max-width: 760px) {
     .app { grid-template-columns: 52px 1fr; }
+    .pcard { padding: 0 0 8px; } .pcard > :not(.top), .pcard .top > :not(.photo) { display: none; }
+    .pcard .photo { width: 40px; height: 40px; } .pcard .photo img { width: 34px; height: 34px; }
+    .mhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+    .mhead .pc-name { font-size: 15px; } .mhead .pc-chips { margin: 0; width: 100%; }
+    .mhead .mclock { margin-left: auto; font: 700 14px var(--mono); text-align: right; }
+    .mhead .mclock span { display: block; font: 10px var(--mono); color: var(--muted); }
     .side { padding: 10px 6px; align-items: center; }
     .side a { padding: 9px; justify-content: center; }
-    .side a span, .side .soon, .side .logo span { display: none; }
-    .side .logo { padding: 2px 0 10px; }
+    .side a span, .side .soon { display: none; }
     .wrap { padding: 10px 8px 20px; }
     .stats .stat { gap: 7px; padding: 8px; } .stats .stat svg { width: 40px; height: 40px; } .stats .stat .big { font-size: 18px; }  /* .stats: beats the base rules further down */
   }
@@ -228,6 +243,31 @@
   .core-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 10px; }
   @media (max-width: 680px) { .core-grid { grid-template-columns: 1fr 1fr; } }
 
+  /* hover cards (uptime strip, speed graph) */
+  .tip2 { position: absolute; pointer-events: none; background: var(--ink); color: var(--panel); font: 11px/1.4 var(--mono);
+          padding: 5px 8px; border-radius: 7px; white-space: nowrap; display: none; z-index: 3; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  .tip2 b { font-weight: 700; } .tip2 .g { color: #5fd08f; } .tip2 .y { color: #f0b941; } .tip2 .r { color: #ff7a70; } .tip2 .o { color: #ff9a5c; }
+  .peer { position: relative; }
+  .beat i.hl { outline: 2px solid var(--ink); outline-offset: 1px; }
+  /* speed page: mode switch + node map */
+  .modesw { display: flex; gap: 3px; align-self: stretch; margin-bottom: 4px; }
+  .modesw button { flex: 1; font: 600 12px system-ui, sans-serif; padding: 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .modesw button.on { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .nmap { position: relative; display: grid; grid-template-columns: 1fr 0.9fr 1fr; column-gap: 54px; align-items: center; padding: 4px 0; }
+  .nmap svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .nmap svg.lines path { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: .7; }
+  .nmap svg.lines path.live { stroke: var(--ok); stroke-dasharray: none; opacity: .9; }
+  .ncol { display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 1; }
+  .node { border: 1px solid var(--line); border-left: 3px solid var(--muted); border-radius: 9px; padding: 6px 9px; background: var(--bg); font-size: 12px; min-width: 0; }
+  .node b { display: block; font-size: 12.5px; } .node .ip { font: 11px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  .node .st { font: 11px var(--mono); margin-top: 2px; } .node .st.good { color: var(--ok); } .node .st.bad { color: var(--bad); }
+  .node.you { border-left-color: var(--accent); } .node.me { border-left-color: var(--ok); } .node.hub { border-left-color: var(--ink); }
+  .node.net { border-left-color: #4a8fd6; } .node.peer { border-left-color: var(--warn); } .node.dim { opacity: .65; }
+  @media (max-width: 700px) {
+    .nmap { grid-template-columns: 1fr; row-gap: 30px; }
+    .ncol.devs { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+
   footer { margin-top: 10px; font: 11px var(--mono); color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
   @media (max-width: 860px) { .g3 { grid-template-columns: 1fr 1fr; } .g3 > .cores-panel { grid-column: 1 / -1; } }
@@ -243,20 +283,25 @@
 <body>
 <div class="app">
 <nav class="side" aria-label="Pages">
-  <div class="logo"><b>R4</b><span> · watch</span></div>
+  <div class="pcard">
+    <div class="top">
+      <button type="button" class="photo pd-open" title="Phone details" aria-haspopup="dialog"><img src="assets/redmi-4.png" alt="Phone details" width="40" height="40"></button>
+      <div class="pc-name"><span class="js-model">Redmi 4</span><small class="js-code">watch node</small></div>
+    </div>
+    <div class="sub js-sub">connecting…</div>
+    <div class="pc-chips js-chips"></div>
+    <div class="pc-clock" title="The Redmi 4's own clock"><b class="js-clock">--:--:--</b><span class="js-date"></span></div>
+  </div>
   <a href="#/" data-view="dash" title="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
   <a href="#/speed" data-view="speed" title="Speed test"><svg viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg><span>Speed test</span></a>
   <a href="#/diary" data-view="diary" title="Diary bot"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1"/><path d="M9.5 12v1M14.5 12v1"/><path d="M9.5 16h5"/><path d="M3 12v2M21 12v2"/></svg><span>Diary bot</span></a>
   <div class="soon">More pages coming</div>
 </nav>
 <div class="wrap">
-  <header>
-    <button type="button" class="photo" id="pd-open" title="Phone details" aria-haspopup="dialog"><img src="assets/redmi-4.png" alt="Phone details" width="40" height="40"></button>
-    <div>
-      <h1 id="title">Redmi 4 <small>watch node</small></h1>
-      <div class="sub" id="hsub">connecting…</div>
-    </div>
-    <div class="hchips" id="hchips"></div>
+  <header class="mhead">
+    <div class="pc-name"><span class="js-model">Redmi 4</span><small class="js-sub">connecting…</small></div>
+    <div class="mclock"><span class="js-date"></span><span class="js-clock" style="font:700 14px var(--mono);color:var(--ink)">--:--:--</span></div>
+    <div class="pc-chips js-chips"></div>
   </header>
 
   <section id="view-dash">
@@ -283,7 +328,8 @@
       <div class="peer">
         <div class="pstate idle" id="peer-state">—</div>
         <div class="pchips" id="peer-chips"></div>
-        <div class="beat" id="beat"></div>
+        <div class="beat" id="beat" title=""></div>
+        <div class="tip2" id="beat-tip"></div>
         <div class="axis"><span>24 h ago</span><span id="peer-pct"></span><span>now</span></div>
       </div>
     </div>
@@ -294,7 +340,8 @@
   <section id="view-speed" hidden>
     <div class="speed-top">
       <div class="panel sgauge">
-        <div class="ttl" style="align-self:stretch">Wi-Fi speed test <em>this device ↔ Redmi 4</em></div>
+        <div class="modesw" id="sp-mode"><button type="button" data-m="lan">Hotspot · to Redmi 4</button><button type="button" data-m="net">Internet · to Cloudflare</button></div>
+        <div class="ttl" style="align-self:stretch"><span id="sp-title">Wi-Fi speed test</span> <em id="sp-path">this device ↔ Redmi 4</em></div>
         <svg viewBox="0 0 200 118">
           <path class="sg-track" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke-width="14" stroke-linecap="round"/>
           <path class="sg-val" id="sg-val" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke-width="14" stroke-linecap="round"
@@ -309,8 +356,14 @@
       </div>
       <div class="stiles">
         <div class="panel stile" id="st-ping"><div class="lbl">Ping</div><b>–</b><div class="s">10 tiny requests</div></div>
-        <div class="panel stile" id="st-down"><div class="lbl">Download (Redmi 4 → you)</div><b>–</b><div class="s">up to 50 MB</div></div>
-        <div class="panel stile" id="st-up"><div class="lbl">Upload (you → Redmi 4)</div><b>–</b><div class="s">up to 32 MB</div></div>
+        <div class="panel stile" id="st-down"><div class="lbl" id="lbl-down">Download (Redmi 4 → you)</div><b>–</b><div class="s">up to 50 MB</div></div>
+        <div class="panel stile" id="st-up"><div class="lbl" id="lbl-up">Upload (you → Redmi 4)</div><b>–</b><div class="s">up to 32 MB</div></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <div class="ttl">Network map <em id="nm-note">how your device reaches the Redmi 4 and the internet</em></div>
+        <div class="nmap" id="nmap"></div>
       </div>
     </div>
     <div class="grid">
@@ -326,8 +379,9 @@
         <div class="ttl">Past runs on this browser <button type="button" class="linkbtn" id="sp-clear">clear</button></div>
         <div id="sp-log"></div>
         <div class="note" id="sg-link" style="margin-top:6px"></div>
-        <div class="note" style="margin-top:4px">Measures the hotspot between the device you're on and the Redmi 4; no internet is used.
-          Each test sizes itself to last about 6 seconds. Results depend on where both phones are.</div>
+        <div class="note" style="margin-top:4px"><b>Hotspot</b> test: between the device you're on and the Redmi 4; no internet is used.
+          <b>Internet</b> test: to Cloudflare's public speed servers over the hotspot's mobile data (up to about 35 MB per run).
+          Each test sizes itself to last about 6 seconds. Results depend on where the phones are.</div>
       </div>
     </div>
   </section>
@@ -441,19 +495,35 @@
   }
   tile($('s-cpu'), 'CPU'); tile($('s-ram'), 'Memory'); tile($('s-disk'), 'Storage'); tile($('s-bat'), 'Battery');
 
+  function setAll(sel, html) { [].forEach.call(document.querySelectorAll(sel), function (el) { el.innerHTML = html; }); }
+  // The Redmi 4's own clock: its time and time zone from /api/stats, ticking locally between updates.
+  var phoneClock = null, phoneSkew = 0;
+  function drawClock() {
+    if (!phoneClock) return;
+    var d = new Date(Date.now() + phoneSkew + phoneClock.offset_s * 1000), p2 = function (n) { return ('0' + n).slice(-2); };
+    var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], mons = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    setAll('.js-clock', p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds()));
+    var off = Math.abs(phoneSkew) > 30000 ? ' <span class="skew" title="This device and the Redmi 4 disagree on the time">· ' +
+      (phoneSkew > 0 ? 'phone ahead ' : 'phone behind ') + dur(Math.round(Math.abs(phoneSkew) / 1000)) + '</span>' : '';
+    setAll('.js-date', days[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + mons[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + ' · ' + esc(phoneClock.tz || '') + off);
+  }
+  setInterval(drawClock, 1000);
+
   function renderStats(s) {
     var d = s.device || {}, c = s.cpu || {}, m = s.memory || {}, st = s.storage || {}, b = s.battery || {}, t = s.temps || {};
-    $('title').innerHTML = esc(d.model || 'Redmi 4') + ' <small>' + esc(d.codename || '') + ' · watch node</small>';
-    $('hsub').textContent = 'Android ' + (d.android || '?') + (d.miui ? ' · MIUI ' + d.miui.replace(/^V/, '') : '') + ' · up ' + dur(s.uptime_s);
+    setAll('.js-model', esc(d.model || 'Redmi 4'));
+    setAll('.js-code', esc((d.codename || '') + ' · watch node'));
+    setAll('.js-sub', esc('Android ' + (d.android || '?') + (d.miui ? ' · MIUI ' + d.miui.replace(/^V/, '') : '') + ' · up ' + dur(s.uptime_s)));
+    if (s.clock) { phoneClock = s.clock; phoneSkew = s.clock.time * 1000 - Date.now(); drawClock(); }
     $('ipport').textContent = (s.ip || '?') + ':' + s.port;
 
     var hc = [];
-    hc.push('<span class="chip"><span class="dot live" id="live"></span>live</span>');
+    hc.push('<span class="chip"><span class="dot live js-live"></span>live</span>');
     if (b.percentage != null) hc.push('<span class="chip ' + (b.percentage <= 20 && b.status !== 'CHARGING' ? 'bad' : b.status === 'CHARGING' ? 'good' : '') + '">' +
       (b.plugged && b.plugged !== 'UNPLUGGED' ? '⚡ ' : '') + b.percentage + '%</span>');
     if (t.cpu_c != null) hc.push('<span class="chip tap" data-h="temp" title="Temperature history"><span class="' + (t.cpu_c >= 70 ? 'bad' : t.cpu_c >= 55 ? 'warn' : '') + '">' + t.cpu_c + ' °C</span></span>');
     if (dev && dev.wifi && dev.wifi.rssi != null) hc.push('<span class="chip tap" data-h="wifi" title="Wi-Fi signal history">' + dev.wifi.rssi + ' dBm</span>');
-    $('hchips').innerHTML = hc.join('');
+    setAll('.js-chips', hc.join(''));
 
     var mhz = (c.core_mhz || []).filter(function (x) { return x; });
     var avg = mhz.length ? mhz.reduce(function (a, x) { return a + x; }, 0) / mhz.length : null;
@@ -535,17 +605,45 @@
       (l.down || []).forEach(function (n) { c.push('<span class="chip bad">✕ ' + esc(n) + '</span>'); });
     }
     chips.innerHTML = c.join('');
-    var now = Date.now() / 1000, slots = 96, w = 86400 / slots, ok = [], tot = [], i;
-    for (i = 0; i < slots; i++) { ok[i] = 0; tot[i] = 0; }
+    var now = Date.now() / 1000, slots = 96, w = 86400 / slots, ok = [], tot = [], ms = [], i;
+    for (i = 0; i < slots; i++) { ok[i] = 0; tot[i] = 0; ms[i] = []; }
     p.checks.forEach(function (k) {
       var idx = slots - 1 - Math.floor((now - k[0]) / w);
-      if (idx >= 0 && idx < slots) { tot[idx]++; if (k[1]) ok[idx]++; }
+      if (idx >= 0 && idx < slots) { tot[idx]++; if (k[1]) { ok[idx]++; if (k[2]) ms[idx].push(k[2]); } }
     });
+    beatInfo = { now: now, w: w, slots: slots, ok: ok, tot: tot, ms: ms };
     var html = '';
     for (i = 0; i < slots; i++) html += '<i class="' + (!tot[i] ? '' : ok[i] === tot[i] ? 'ok' : ok[i] ? 'part' : 'no') + '"></i>';
     $('beat').innerHTML = html;
     $('peer-pct').textContent = p.uptime_pct != null ? p.uptime_pct + '% up · ' + p.checks.length + (p.checks.length === 1 ? ' check' : ' checks') + ' · 15 min per bar' : '';
   }
+
+  // Hover (or touch) a bar of the 6 Pro strip: what happened in those 15 minutes and why it has that colour.
+  var beatInfo = null, beatTouch = 0;
+  function beatTip(ev) {
+    var b = beatInfo, box = $('beat'), tip = $('beat-tip'); if (!b) return;
+    var pt = ev.touches ? ev.touches[0] : ev, rect = box.getBoundingClientRect();
+    var i = Math.max(0, Math.min(b.slots - 1, Math.floor((pt.clientX - rect.left) / rect.width * b.slots)));
+    var end = b.now - (b.slots - 1 - i) * b.w, start = end - b.w, n = b.tot[i], k = b.ok[i], miss = n - k;
+    var avg = b.ms[i].length ? Math.round(b.ms[i].reduce(function (a, x) { return a + x; }, 0) / b.ms[i].length) : null;
+    var why = !n ? '<span>grey: no checks. No Wi-Fi (hotspot away) or the dashboard wasn\u2019t running.</span>'
+      : !miss ? '<span class="g">green: every check answered</span>'
+      : k ? '<span class="y">yellow: ' + miss + ' of ' + n + ' check' + (n === 1 ? '' : 's') + ' missed' + (miss === 1 ? ' (a blip)' : '') + '</span>'
+      : '<span class="r">red: no check answered (down)</span>';
+    var dayc = function (t) { return (localDay(t) !== localDay(Date.now() / 1000) ? 'yesterday ' : '') + clock(t); };
+    tip.innerHTML = '<b>' + dayc(start) + '\u2013' + clock(end) + '</b><br>' + why +
+      (n ? '<br>' + k + '/' + n + ' answered' + (avg != null ? ' \u00b7 avg ' + avg + ' ms' : '') : '');
+    tip.style.display = 'block';
+    [].forEach.call(box.children, function (c, j) { c.className = c.className.replace(/ ?hl/, '') + (j === i ? ' hl' : ''); });
+    var x = rect.left - box.parentNode.getBoundingClientRect().left + (i + 0.5) / b.slots * rect.width;
+    var left = Math.max(0, Math.min(box.parentNode.clientWidth - tip.offsetWidth, x - tip.offsetWidth / 2));
+    tip.style.left = left + 'px'; tip.style.top = (box.offsetTop - tip.offsetHeight - 6) + 'px';
+  }
+  function beatOut() { $('beat-tip').style.display = 'none'; [].forEach.call($('beat').children, function (c) { c.className = c.className.replace(/ ?hl/, ''); }); }
+  $('beat').addEventListener('mousemove', beatTip); $('beat').addEventListener('mouseleave', beatOut);
+  $('beat').addEventListener('touchstart', function (ev) { beatTouch = Date.now(); beatTip(ev); }, { passive: true });
+  $('beat').addEventListener('touchmove', beatTip, { passive: true });
+  $('beat').addEventListener('click', function (ev) { if (Date.now() - beatTouch < 800) ev.stopPropagation(); });  // a tap shows the card instead of opening the chart
 
   // ---------- history dialog (tap a tile or chip) ----------
   var GB = 1073741824, histKey = null, histRange = '1h', histData = null, histTimer = null, histView = 'all';
@@ -826,7 +924,7 @@
     clearInterval(pdTimer); pdTimer = setInterval(loadPhone, 3000);  // live core speeds while open
   }
   function closePhone() { var d = $('pd'); if (d.close) d.close(); else d.removeAttribute('open'); clearInterval(pdTimer); }
-  $('pd-open').addEventListener('click', openPhone);
+  [].forEach.call(document.querySelectorAll('.pd-open'), function (b) { b.addEventListener('click', openPhone); });
   $('pd-close').addEventListener('click', closePhone);
   $('pd').addEventListener('close', function () { clearInterval(pdTimer); });
   $('pd').addEventListener('click', function (ev) { if (ev.target === this) closePhone(); });
@@ -843,7 +941,7 @@
     if (testing) return;  // don't let the dashboard's own requests skew a speed test
     if (n++ % 12 === 0) get('api/device', function (e, x) { if (!e) renderDevice(x); });  // once a minute (Wi-Fi)
     get('api/stats', function (e, s) {
-      if (e) { var d = $('live'); if (d) d.className = 'dot dead'; $('foot').textContent = 'lost contact · retrying'; return; }
+      if (e) { [].forEach.call(document.querySelectorAll('.js-live'), function (d) { d.className = 'dot dead js-live'; }); $('foot').textContent = 'lost contact · retrying'; return; }
       renderStats(s);
       $('foot').textContent = 'updated ' + new Date().toLocaleTimeString() + ' · refreshes every 5 s';
     });
@@ -863,7 +961,7 @@
     });
     document.title = view === 'speed' ? 'Speed test · Redmi 4' : view === 'diary' ? 'Diary bot · Redmi 4' : 'Redmi 4 · watch';
     if (view === 'diary') loadDiary();
-    if (view === 'speed') { renderSpeedLog(); requestAnimationFrame(function () { drawSpeedGraph(shownRun); }); }
+    if (view === 'speed') { renderSpeedLog(); loadNet(); requestAnimationFrame(function () { drawSpeedGraph(shownRun); renderNetMap(); }); }
   }
   window.addEventListener('hashchange', showView);
 
@@ -958,13 +1056,46 @@
     if (body) x.setRequestHeader('Content-Type', 'application/octet-stream');
     x.send(body || null);
   }
+  // Two kinds of test. lan: this device <-> the Redmi 4. net: this device <-> Cloudflare's public speed servers
+  // (over the hotspot's mobile data, so the sizes are smaller and the page shows how much data it used).
+  var CF = 'https://speed.cloudflare.com/';
+  var MODES = {
+    lan: { title: 'Wi-Fi speed test', path: 'this device \u2194 Redmi 4', down: 'Download (Redmi 4 \u2192 you)', up: 'Upload (you \u2192 Redmi 4)',
+           ping: function () { return 'api/speed/ping?' + Math.random(); },
+           dl: function (mb) { return 'api/speed/down?mb=' + mb + '&' + Math.random(); }, ul: function () { return 'api/speed/up'; },
+           probeDown: 2, capDown: 50, probeUp: 1, capUp: 32 },
+    net: { title: 'Internet speed test', path: 'this device \u2194 Cloudflare (uses mobile data)', down: 'Download (internet \u2192 you)', up: 'Upload (you \u2192 internet)',
+           ping: function () { return CF + '__down?bytes=0&r=' + Math.random(); },
+           dl: function (mb) { return CF + '__down?bytes=' + Math.round(mb * 1048576) + '&r=' + Math.random(); }, ul: function () { return CF + '__up'; },
+           probeDown: 1, capDown: 25, probeUp: 0.5, capUp: 10 }
+  };
+  var spMode = 'lan';
+  try { spMode = localStorage.getItem('r4-spmode') === 'net' ? 'net' : 'lan'; } catch (e) {}
+  function setMode(m) {
+    if (testing) return;
+    spMode = m; try { localStorage.setItem('r4-spmode', m); } catch (e) {}
+    var M = MODES[m];
+    [].forEach.call($('sp-mode').children, function (b) { b.className = b.getAttribute('data-m') === m ? 'on' : ''; });
+    $('sp-title').textContent = M.title; $('sp-path').textContent = M.path;
+    $('lbl-down').textContent = M.down; $('lbl-up').textContent = M.up;
+    stile('st-ping', '\u2013', '10 tiny requests'); stile('st-down', '\u2013', 'up to ' + M.capDown + ' MB'); stile('st-up', '\u2013', 'up to ' + M.capUp + ' MB');
+    setGauge(null, m === 'net' ? 'Ready \u00b7 uses up to ~' + (M.capDown + M.capUp) + ' MB of mobile data' : 'Ready');
+  }
+  $('sp-mode').addEventListener('click', function (ev) { var m = ev.target.getAttribute && ev.target.getAttribute('data-m'); if (m) setMode(m); });
+  function getText(url, cb) {
+    var x = new XMLHttpRequest(); x.open('GET', url); x.timeout = 8000;
+    x.onload = function () { cb(x.status === 200 ? null : new Error('HTTP ' + x.status), x.responseText); };
+    x.onerror = x.ontimeout = function () { cb(new Error('no internet')); }; x.send();
+  }
+  function parseTrace(t) { var o = {}; (t || '').split('\n').forEach(function (l) { var i = l.indexOf('='); if (i > 0) o[l.slice(0, i)] = l.slice(i + 1); }); return o; }
+
   function pingTest(n, cb) {
     var times = [];
     (function one() {
       var t0 = performance.now(), x = new XMLHttpRequest();
-      x.open('GET', 'api/speed/ping?' + Math.random()); x.timeout = 5000;
+      x.open('GET', MODES[spMode].ping()); x.timeout = 5000;
       x.onload = function () { times.push(performance.now() - t0); $('sg-phase').textContent = 'Ping ' + times.length + '/' + n; times.length < n ? one() : finish(); };
-      x.onerror = x.ontimeout = function () { cb(new Error('no answer')); };
+      x.onerror = x.ontimeout = function () { cb(new Error(spMode === 'net' ? 'no internet on this device' : 'no answer')); };
       x.send();
     })();
     function finish() {
@@ -1021,14 +1152,36 @@
       if (avg != null) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(avg) + '" y2="' + y(avg) + '" stroke="' + k[2] + '" stroke-dasharray="4 4" stroke-width="1"/>' +
         '<text x="' + (k[1] === 'up' ? L + 4 : W - R - 2) + '" y="' + (y(avg) - 4) + '" text-anchor="' + (k[1] === 'up' ? 'start' : 'end') + '" style="font:600 10.5px var(--mono);fill:' + k[2] + '">' + k[1] + ' avg ' + avg.toFixed(1) + '</text>';
     });
-    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '">' + svg + '</svg>';
+    svg += '<line class="hair" y1="' + T + '" y2="' + (T + ph) + '" stroke="var(--muted)" stroke-width="1" style="display:none"/>' +
+           '<circle class="hd" r="4" fill="var(--accent)" style="display:none"/><circle class="hu" r="4" fill="var(--ok)" style="display:none"/>';
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '">' + svg + '</svg><div class="tip2"></div>';
+    var el = box.querySelector('svg'), tip = box.querySelector('.tip2'), hair = el.querySelector('.hair'), hd = el.querySelector('.hd'), hu = el.querySelector('.hu');
+    function near(list, t) { var best = null; (list || []).forEach(function (p) { if (!best || Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p; }); return best && Math.abs(best[0] - t) <= 0.6 ? best : null; }
+    function move(ev) {
+      var pt = ev.touches ? ev.touches[0] : ev, rect = el.getBoundingClientRect(), px = (pt.clientX - rect.left) / rect.width * W;
+      if (px < L || px > W - R) return leave();
+      var t = (px - L) / pw * tmax, dn = near(run.ds, t), up = near(run.us, t);
+      hair.setAttribute('x1', px); hair.setAttribute('x2', px); hair.style.display = '';
+      [[hd, dn], [hu, up]].forEach(function (h) { if (h[1]) { h[0].setAttribute('cx', x(h[1][0])); h[0].setAttribute('cy', y(h[1][1])); h[0].style.display = ''; } else h[0].style.display = 'none'; });
+      tip.innerHTML = '<b>' + t.toFixed(1) + ' s into the test</b><br><span class="o">\u2193 download ' + (dn ? dn[1].toFixed(1) + ' Mbps' : '\u2013') +
+        '</span><br><span class="g">\u2191 upload ' + (up ? up[1].toFixed(1) + ' Mbps' : '\u2013') + '</span>';
+      tip.style.display = 'block';
+      var sx = px / W * rect.width, left = sx + 12;
+      if (left + tip.offsetWidth > rect.width) left = sx - tip.offsetWidth - 12;
+      tip.style.left = left + 'px'; tip.style.top = '10px';
+    }
+    function leave() { tip.style.display = 'none'; hair.style.display = 'none'; hd.style.display = 'none'; hu.style.display = 'none'; }
+    el.addEventListener('mousemove', move); el.addEventListener('mouseleave', leave);
+    el.addEventListener('touchstart', move, { passive: true }); el.addEventListener('touchmove', move, { passive: true });
   }
 
   function runSpeed() {
     if (testing) return;
     testing = true; $('sg-start').disabled = true; $('sg-start').textContent = 'Testing…';
-    var res = curRun = { t: Date.now() / 1000 };
+    var M = MODES[spMode], used = 0;
+    var res = curRun = { t: Date.now() / 1000, kind: spMode };
     drawSpeedGraph(null);
+    if (spMode === 'net') getText(CF + 'cdn-cgi/trace', function (e, t) { if (!e) { var o = parseTrace(t); res.edge = { colo: o.colo, loc: o.loc, ip: o.ip }; renderNetMap(); } });
     stile('st-ping', '…', 'measuring'); stile('st-down', '–', 'waiting'); stile('st-up', '–', 'waiting');
     setGauge(0, 'Ping…');
     pingTest(10, function (e, med, jit) {
@@ -1037,24 +1190,26 @@
       stile('st-ping', med.toFixed(0) + '<small> ms</small>', 'jitter ' + jit.toFixed(1) + ' ms', 'done');
       // download: a quick 2 MB probe, then enough for about 6 seconds
       stile('st-down', '…', 'measuring', 'live');
-      xhr('GET', 'api/speed/down?mb=2&' + Math.random(), null, function (b, s) { setGauge(mbpsOf(b, s), 'Download'); }, function (e2, s2) {
+      xhr('GET', M.dl(M.probeDown), null, function (b, s) { setGauge(mbpsOf(b, s), 'Download'); }, function (e2, s2) {
         if (e2) return fail(e2, 'st-down');
-        var mb = sizeFor(mbpsOf(2 * 1048576, s2), 50);
-        xhr('GET', 'api/speed/down?mb=' + mb + '&' + Math.random(), null, sampler('ds', function (b, s) { setGauge(mbpsOf(b, s), 'Download · ' + mb + ' MB'); }), function (e3, s3) {
+        used += M.probeDown;
+        var mb = sizeFor(mbpsOf(M.probeDown * 1048576, s2), M.capDown);
+        xhr('GET', M.dl(mb), null, sampler('ds', function (b, s) { setGauge(mbpsOf(b, s), 'Download · ' + mb + ' MB'); }), function (e3, s3) {
           if (e3) return fail(e3, 'st-down');
-          res.down = mbpsOf(mb * 1048576, s3); drawSpeedGraph(res);
+          res.down = mbpsOf(mb * 1048576, s3); used += mb; drawSpeedGraph(res);
           stile('st-down', res.down.toFixed(1) + '<small> Mbps</small>', mb + ' MB in ' + s3.toFixed(1) + ' s', 'done');
           // upload: same idea, capped at 32 MB (the server's limit)
           stile('st-up', '…', 'measuring', 'live');
-          var probe = randomBody(1048576);
-          xhr('POST', 'api/speed/up', probe, function (b, s) { setGauge(mbpsOf(b, s), 'Upload'); }, function (e4, s4) {
+          var probe = randomBody(Math.round(M.probeUp * 1048576));
+          xhr('POST', M.ul(), probe, function (b, s) { setGauge(mbpsOf(b, s), 'Upload'); }, function (e4, s4) {
             if (e4) return fail(e4, 'st-up');
-            var umb = Math.min(32, sizeFor(mbpsOf(1048576, s4), 32)), body = randomBody(umb * 1048576);
-            xhr('POST', 'api/speed/up', body, sampler('us', function (b, s) { setGauge(mbpsOf(b, s), 'Upload · ' + umb + ' MB'); }), function (e5, s5) {
+            used += M.probeUp;
+            var umb = Math.min(M.capUp, sizeFor(mbpsOf(M.probeUp * 1048576, s4), M.capUp)), body = randomBody(umb * 1048576);
+            xhr('POST', M.ul(), body, sampler('us', function (b, s) { setGauge(mbpsOf(b, s), 'Upload · ' + umb + ' MB'); }), function (e5, s5) {
               if (e5) return fail(e5, 'st-up');
-              res.up = mbpsOf(umb * 1048576, s5);
+              res.up = mbpsOf(umb * 1048576, s5); used += umb; res.mb = Math.round(used * 10) / 10;
               stile('st-up', res.up.toFixed(1) + '<small> Mbps</small>', umb + ' MB in ' + s5.toFixed(1) + ' s', 'done');
-              setGauge(res.down, 'Done · showing download');
+              setGauge(res.down, 'Done · showing download' + (spMode === 'net' ? ' · used ' + res.mb + ' MB of mobile data' : ''));
               testing = false; drawSpeedGraph(res);
               saveRun(res); end();
             });
@@ -1063,7 +1218,7 @@
       });
     });
     function fail(err, tile) { stile(tile, '✕', err.message, 'bad'); setGauge(null, 'Stopped: ' + err.message); end(); }
-    function end() { testing = false; $('sg-start').disabled = false; $('sg-start').textContent = 'Run again'; renderSpeedLog(); }
+    function end() { testing = false; $('sg-start').disabled = false; $('sg-start').textContent = 'Run again'; renderSpeedLog(); renderNetMap(); }
   }
   function speedLog() { try { return JSON.parse(localStorage.getItem('r4-speed') || '[]'); } catch (e) { return []; } }
   function saveRun(r) { var l = speedLog(); l.unshift(r); try { localStorage.setItem('r4-speed', JSON.stringify(l.slice(0, 12))); } catch (e) {} }
@@ -1075,13 +1230,87 @@
     l.forEach(function (r) { best = Math.max(best, r.down || 0, r.up || 0); });
     if (!l.length) { $('sp-log').innerHTML = '<div class="sub">No runs yet on this browser.</div>'; return; }
     var bar = function (v) { return v == null ? '–' : '<span class="sbar"><i style="width:' + (best ? v / best * 100 : 0) + '%"></i></span>' + v.toFixed(1); };
-    $('sp-log').innerHTML = '<table class="slog"><thead><tr><th>When</th><th>Ping</th><th>Download Mbps</th><th>Upload Mbps</th></tr></thead><tbody>' +
+    $('sp-log').innerHTML = '<table class="slog"><thead><tr><th>When</th><th>Type</th><th>Ping</th><th>Download Mbps</th><th>Upload Mbps</th></tr></thead><tbody>' +
       l.map(function (r) {
         var d = new Date(r.t * 1000);
         return '<tr data-i="' + l.indexOf(r) + '" title="Show this run\u2019s graph"' + (shownRun && shownRun.t === r.t ? ' class="sel"' : '') + '><td>' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + clock(r.t) + '</td><td>' +
+          (r.kind === 'net' ? 'Internet' + (r.edge && r.edge.colo ? ' \u00b7 ' + esc(r.edge.colo) : '') : 'Hotspot') + '</td><td>' +
           (r.ping != null ? r.ping.toFixed(0) + ' ms' : '–') + '</td><td>' + bar(r.down) + '</td><td>' + bar(r.up) + '</td></tr>';
       }).join('') + '</tbody></table>';
   }
+  // ---------- network map: who is on the hotspot and how the internet is reached ----------
+  var netInfo = null, netTimer = null;
+  var COLO = { BOM: 'Mumbai', DEL: 'New Delhi', MAA: 'Chennai', BLR: 'Bengaluru', HYD: 'Hyderabad', CCU: 'Kolkata', AMD: 'Ahmedabad',
+               COK: 'Kochi', NAG: 'Nagpur', PAT: 'Patna', IXC: 'Chandigarh', BBI: 'Bhubaneswar', KNU: 'Kanpur', SIN: 'Singapore',
+               DXB: 'Dubai', CMB: 'Colombo', KTM: 'Kathmandu', DAC: 'Dhaka', HKG: 'Hong Kong', NRT: 'Tokyo', LHR: 'London',
+               FRA: 'Frankfurt', AMS: 'Amsterdam', IAD: 'Ashburn', SJC: 'San Jose', LAX: 'Los Angeles' };
+  function deviceKind() {
+    var u = navigator.userAgent;
+    return /iPhone|iPad/.test(u) ? 'iPhone / iPad' : /Android/.test(u) ? 'Android phone' : /Windows/.test(u) ? 'Windows PC' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux PC' : 'this device';
+  }
+  function lastRun(kind) { var l = speedLog(); for (var i = 0; i < l.length; i++) if ((l[i].kind || 'lan') === kind) return l[i]; return null; }
+  function loadNet() {
+    get('api/net', function (e, n) { if (!e) { netInfo = n; renderNetMap(); } });
+    clearInterval(netTimer);
+    netTimer = setInterval(function () { if (view === 'speed') get('api/net', function (e, n) { if (!e) { netInfo = n; renderNetMap(); } }); else clearInterval(netTimer); }, 30000);
+  }
+  function nodeHtml(cls, id, name, ip, st, stCls) {
+    return '<div class="node ' + cls + '" data-n="' + id + '"><b>' + esc(name) + '</b>' + (ip ? '<div class="ip">' + esc(ip) + '</div>' : '') +
+      (st ? '<div class="st ' + (stCls || '') + '">' + st + '</div>' : '') + '</div>';
+  }
+  function speedLine(r) {
+    return r ? '\u2193' + (r.down != null ? r.down.toFixed(1) : '\u2013') + ' \u2191' + (r.up != null ? r.up.toFixed(1) : '\u2013') + ' Mbps \u00b7 ' +
+      (r.ping != null ? r.ping.toFixed(0) + ' ms' : '') + ' (' + ago(r.t) + ')' : '';
+  }
+  function renderNetMap() {
+    var box = $('nmap'); if (!box) return;
+    var n = netInfo || { nodes: [], me: {}, gateway: {}, wifi: {}, peer: {} }, lan = lastRun('lan'), inet = lastRun('net');
+    var cur = curRun && curRun.kind === 'net' && curRun.edge ? curRun : null, edge = (cur || inet || {}).edge || {};
+    var devs = [], w = n.wifi || {};
+    var you = n.nodes.filter(function (x) { return x.role === 'you'; })[0];
+    var meHere = n.client_ip && n.me && n.client_ip === n.me.ip;
+    devs.push(nodeHtml('you', 'you', 'You \u00b7 ' + ((you && you.name) || deviceKind()), meHere ? 'on the Redmi 4 itself' : (n.client_ip || '')));
+    devs.push(nodeHtml('me', 'me', 'Redmi 4 \u00b7 this dashboard', (n.me.ip || '?') + ':' + (n.me.port || ''),
+      (w.connected === false ? 'no Wi-Fi' : (w.rssi != null ? w.rssi + ' dBm' : '') + (w.link_mbps ? ' \u00b7 link ' + w.link_mbps + ' Mbps' : '')) + (lan ? '<br>you\u2194it: ' + speedLine(lan) : ''),
+      w.connected === false ? 'bad' : 'good'));
+    var pl = (n.peer || {}).last;
+    if (n.peer && n.peer.ip) devs.push(nodeHtml('peer', 'peer', 'Redmi 6 Pro \u00b7 server', n.peer.ip,
+      !pl ? 'not checked yet' : pl.away ? 'not checked (no Wi-Fi)' : pl.ok ? 'UP \u00b7 ' + pl.ms + ' ms from the Redmi 4' : 'DOWN', pl && pl.ok ? 'good' : pl && pl.ok === false ? 'bad' : ''));
+    n.nodes.forEach(function (x, i) {
+      if (x.role === 'device') devs.push(nodeHtml('dim', 'd' + i, x.name || 'Other device', x.ip));
+    });
+    var hub = nodeHtml('hub', 'hub', n.gateway.name || 'Wi-Fi hotspot', (n.gateway.ip || 'gateway') + (w.ssid ? ' \u00b7 ' + w.ssid : ''),
+      (w.band ? w.band + (w.channel ? ' ch ' + w.channel : '') : '') + '<br>shares its mobile data');
+    var city = edge.colo ? (COLO[edge.colo] || edge.colo) + ' (' + edge.colo + ')' : null;
+    var netCol = nodeHtml('net', 'mob', 'Mobile data', edge.ip ? 'public IP ' + edge.ip : 'via the hotspot\u2019s SIM',
+        edge.loc ? 'country ' + esc(edge.loc) : 'run an internet test to look it up') +
+      nodeHtml('net' + (inet || cur ? '' : ' dim'), 'cf', 'Cloudflare' + (city ? ' \u00b7 ' + city : ''), 'speed.cloudflare.com',
+        inet ? 'you\u2194it: ' + speedLine(inet) : 'no internet test yet', inet ? 'good' : '');
+    box.innerHTML = '<svg class="lines"></svg><div class="ncol devs">' + devs.join('') + '</div><div class="ncol">' + hub + '</div><div class="ncol">' + netCol + '</div>';
+    var links = [['you', 'hub'], ['me', 'hub'], ['peer', 'hub'], ['hub', 'mob'], ['mob', 'cf']];
+    n.nodes.forEach(function (x, i) { if (x.role === 'device') links.push(['d' + i, 'hub']); });
+    drawLinks(box, links, { me: lan, cf: inet });
+  }
+  function drawLinks(box, links, liveMap) {
+    var svg = box.querySelector('svg.lines'), bb = box.getBoundingClientRect(), out = '';
+    function rc(id) { var e = box.querySelector('[data-n="' + id + '"]'); if (!e) return null; var r = e.getBoundingClientRect(); return { l: r.left - bb.left, r: r.right - bb.left, t: r.top - bb.top, b: r.bottom - bb.top }; }
+    links.forEach(function (k) {
+      var a = rc(k[0]), b = rc(k[1]); if (!a || !b) return;
+      var d;
+      if (b.l >= a.r - 2 || a.l >= b.r - 2) {  // side by side: right edge to left edge
+        var L = b.l >= a.r - 2 ? a : b, R = L === a ? b : a, x1 = L.r, y1 = (L.t + L.b) / 2, x2 = R.l, y2 = (R.t + R.b) / 2, mx = (x1 + x2) / 2;
+        d = 'M' + x1 + ' ' + y1 + 'C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2;
+      } else {  // stacked: bottom edge to top edge
+        var U = a.t < b.t ? a : b, D = U === a ? b : a, ux = (U.l + U.r) / 2, dx = (D.l + D.r) / 2, my = (U.b + D.t) / 2;
+        d = 'M' + ux + ' ' + U.b + 'C' + ux + ' ' + my + ' ' + dx + ' ' + my + ' ' + dx + ' ' + D.t;
+      }
+      var live = (k[0] === 'you' && (liveMap.me || liveMap.cf)) || liveMap[k[0]] || (k[0] === 'hub' && liveMap.cf) || (k[1] === 'cf' && liveMap.cf);
+      out += '<path class="' + (live ? 'live' : '') + '" d="' + d + '"/>';
+    });
+    svg.innerHTML = out;
+  }
+  window.addEventListener('resize', function () { if (view === 'speed') renderNetMap(); });
+
   $('sg-start').addEventListener('click', runSpeed);
   $('sp-log').addEventListener('click', function (ev) {
     var tr = ev.target.closest && ev.target.closest('tr[data-i]'); if (!tr || testing) return;
@@ -1090,7 +1319,7 @@
   window.addEventListener('resize', function () { if (shownRun && view === 'speed') drawSpeedGraph(shownRun); });
   if (speedLog().length) shownRun = speedLog()[0];
   $('sp-clear').addEventListener('click', function () { try { localStorage.removeItem('r4-speed'); } catch (e) {} renderSpeedLog(); });
-  setGauge(null, 'Ready');
+  setMode(spMode);
   showView();
 
   tick();
