@@ -55,6 +55,13 @@
     .stats .stat { gap: 7px; padding: 8px; } .stats .stat svg { width: 40px; height: 40px; } .stats .stat .big { font-size: 18px; }  /* .stats: beats the base rules further down */
   }
 
+  /* share: the Redmi 6 Pro's Share page, embedded (?embed=1 gives it this page's colours) */
+  .share-frame { display: block; width: 100%; height: calc(100dvh - 58px); border: 0; background: transparent; }
+  .share-note { margin: 2px 0 10px; padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--warn); }
+  .share-foot { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+  .share-foot a { color: var(--accent); }
+  @media (max-width: 760px) { .share-frame { height: calc(100dvh - 120px); } }
+
   /* speed test */
   .speed-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; margin-top: 8px; }
   .sgauge { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -297,6 +304,7 @@
   <a href="#/" data-view="dash" title="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
   <a href="#/speed" data-view="speed" title="Speed test"><svg viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg><span>Speed test</span></a>
   <a href="#/diary" data-view="diary" title="Diary bot"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1"/><path d="M9.5 12v1M14.5 12v1"/><path d="M9.5 16h5"/><path d="M3 12v2M21 12v2"/></svg><span>Diary bot</span></a>
+  <a href="#/share" data-view="share" title="Share files and text (kept on the Redmi 6 Pro)"><svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Share</span></a>
   <div class="soon">More pages coming</div>
 </nav>
 <div class="wrap">
@@ -386,6 +394,12 @@
     </div>
   </section>
 
+  <section id="view-share" hidden>
+    <div class="share-note" id="share-note" hidden></div>
+    <iframe id="share-frame" class="share-frame" title="Share files and text (kept on the Redmi 6 Pro)" allow="clipboard-write" hidden></iframe>
+    <div class="share-foot">Files and texts are kept on the <b>Redmi 6 Pro</b>, the same ones its own Share page shows.
+      <a id="share-open" target="_blank" rel="noopener">Open full page ↗</a> · <a href="#/share" id="share-reload">Reload</a></div>
+  </section>
   <section id="view-diary" hidden>
     <div class="dtop">
       <div class="panel">
@@ -947,23 +961,54 @@
     });
     get('api/peer', function (e, p) { if (!e) renderPeer(p); });
   }
-  // ---------- pages: left navigation (#/ = Dashboard, #/speed = Speed test) ----------
-  var VIEWS = { '': 'dash', 'speed': 'speed', 'diary': 'diary' }, view = 'dash', testing = false;
+  // ---------- pages: left navigation (#/ = Dashboard, #/speed = Speed test, #/diary, #/share) ----------
+  var VIEWS = { '': 'dash', 'speed': 'speed', 'diary': 'diary', 'share': 'share' }, view = 'dash', testing = false;
   function showView() {
     var key = (location.hash.replace(/^#\/?/, '') || '').split('?')[0];
     view = VIEWS[key] || 'dash';
     $('view-dash').hidden = view !== 'dash';
     $('view-speed').hidden = view !== 'speed';
     $('view-diary').hidden = view !== 'diary';
+    $('view-share').hidden = view !== 'share';
     [].forEach.call(document.querySelectorAll('.side a[data-view]'), function (a) {
       var on = a.getAttribute('data-view') === view;
       a.className = on ? 'on' : ''; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    document.title = view === 'speed' ? 'Speed test · Redmi 4' : view === 'diary' ? 'Diary bot · Redmi 4' : 'Redmi 4 · watch';
+    document.title = view === 'speed' ? 'Speed test · Redmi 4' : view === 'diary' ? 'Diary bot · Redmi 4' : view === 'share' ? 'Share · Redmi 4' : 'Redmi 4 · watch';
     if (view === 'diary') loadDiary();
+    if (view === 'share') loadShare();
     if (view === 'speed') { renderSpeedLog(); loadNet(); requestAnimationFrame(function () { drawSpeedGraph(shownRun); renderNetMap(); }); }
   }
   window.addEventListener('hashchange', showView);
+
+  // ---------- Share page: the Redmi 6 Pro's file share in a frame ----------
+  // Its address comes from /api/peer (PEER_URL in the phone's env file), so it isn't in this public page.
+  // The frame loads once and stays loaded while you switch pages, so uploads keep going.
+  var shareSrc = null;
+  function loadShare() {
+    get('api/peer', function (e, p) {
+      var note = $('share-note'), fr = $('share-frame');
+      if (e || !p || !p.share_url) {
+        note.hidden = false; fr.hidden = true;
+        note.textContent = e ? 'Can’t reach the Redmi 4 server.' : 'Share needs the Redmi 6 Pro address: add PEER_URL to ~/.ae-redmi4-watch.env on the Redmi 4.';
+        return;
+      }
+      var down = p.last && p.last.ok === false;
+      note.hidden = !down;
+      if (down) note.textContent = 'The Redmi 6 Pro didn’t answer its last check, so Share may not load. Tap Reload once it is back.';
+      $('share-open').href = p.share_url;
+      fr.hidden = false;
+      if (shareSrc === null) { shareSrc = p.share_url + '?embed=1'; fr.src = shareSrc; }
+    });
+  }
+  $('share-reload').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    if (shareSrc) $('share-frame').src = shareSrc; else loadShare();
+  });
+  // A file dropped next to the frame (not on it) would make the browser open it and leave this page.
+  ['dragover', 'drop'].forEach(function (t) {
+    window.addEventListener(t, function (ev) { if (view === 'share') ev.preventDefault(); });
+  });
 
   // ---------- Diary bot page ----------
   var diaryData = null, diaryDay = null, diaryTimer = null;
@@ -1196,7 +1241,7 @@
         var mb = sizeFor(mbpsOf(M.probeDown * 1048576, s2), M.capDown);
         xhr('GET', M.dl(mb), null, sampler('ds', function (b, s) { setGauge(mbpsOf(b, s), 'Download · ' + mb + ' MB'); }), function (e3, s3) {
           if (e3) return fail(e3, 'st-down');
-          res.down = mbpsOf(mb * 1048576, s3); used += mb; drawSpeedGraph(res);
+          res.down = mbpsOf(mb * 1048576, s3); res.dmb = mb; res.dsec = s3; used += mb; drawSpeedGraph(res);
           stile('st-down', res.down.toFixed(1) + '<small> Mbps</small>', mb + ' MB in ' + s3.toFixed(1) + ' s', 'done');
           // upload: same idea, capped at 32 MB (the server's limit)
           stile('st-up', '…', 'measuring', 'live');
@@ -1207,7 +1252,7 @@
             var umb = Math.min(M.capUp, sizeFor(mbpsOf(M.probeUp * 1048576, s4), M.capUp)), body = randomBody(umb * 1048576);
             xhr('POST', M.ul(), body, sampler('us', function (b, s) { setGauge(mbpsOf(b, s), 'Upload · ' + umb + ' MB'); }), function (e5, s5) {
               if (e5) return fail(e5, 'st-up');
-              res.up = mbpsOf(umb * 1048576, s5); used += umb; res.mb = Math.round(used * 10) / 10;
+              res.up = mbpsOf(umb * 1048576, s5); res.umb = umb; res.usec = s5; used += umb; res.mb = Math.round(used * 10) / 10;
               stile('st-up', res.up.toFixed(1) + '<small> Mbps</small>', umb + ' MB in ' + s5.toFixed(1) + ' s', 'done');
               setGauge(res.down, 'Done · showing download' + (spMode === 'net' ? ' · used ' + res.mb + ' MB of mobile data' : ''));
               testing = false; drawSpeedGraph(res);
@@ -1311,10 +1356,23 @@
   }
   window.addEventListener('resize', function () { if (view === 'speed') renderNetMap(); });
 
+  // A tapped past run fills the gauge and the three cards (labels follow that run's type, not the switch).
+  function showRunCards(r) {
+    if (!r) return;
+    var M = MODES[r.kind === 'net' ? 'net' : 'lan'], when = new Date(r.t * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + clock(r.t);
+    // runs saved before sizes were stored just show when they ran
+    var size = function (mb, sec) { return mb && sec ? mb + ' MB in ' + sec.toFixed(1) + ' s' : when; };
+    $('lbl-down').textContent = M.down; $('lbl-up').textContent = M.up;
+    stile('st-ping', r.ping != null ? r.ping.toFixed(0) + '<small> ms</small>' : '–', (r.jitter != null ? 'jitter ' + r.jitter.toFixed(1) + ' ms · ' : '') + when, 'done');
+    stile('st-down', r.down != null ? r.down.toFixed(1) + '<small> Mbps</small>' : '–', size(r.dmb, r.dsec), r.down != null ? 'done' : '');
+    stile('st-up', r.up != null ? r.up.toFixed(1) + '<small> Mbps</small>' : '–', size(r.umb, r.usec), r.up != null ? 'done' : '');
+    setGauge(r.down, 'Past run · ' + (r.kind === 'net' ? 'internet' : 'hotspot') + ' · ' + when + (r.mb && r.kind === 'net' ? ' · used ' + r.mb + ' MB' : ''));
+  }
   $('sg-start').addEventListener('click', runSpeed);
   $('sp-log').addEventListener('click', function (ev) {
     var tr = ev.target.closest && ev.target.closest('tr[data-i]'); if (!tr || testing) return;
-    drawSpeedGraph(speedLog()[+tr.getAttribute('data-i')]); renderSpeedLog();
+    var run = speedLog()[+tr.getAttribute('data-i')];
+    drawSpeedGraph(run); renderSpeedLog(); showRunCards(run);
   });
   window.addEventListener('resize', function () { if (shownRun && view === 'speed') drawSpeedGraph(shownRun); });
   if (speedLog().length) shownRun = speedLog()[0];
