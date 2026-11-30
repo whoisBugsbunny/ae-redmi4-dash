@@ -59,8 +59,52 @@
   .share-frame { display: block; width: 100%; height: calc(100dvh - 58px); border: 0; background: transparent; }
   .share-note { margin: 2px 0 10px; padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--warn); }
   .share-foot { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
-  .share-foot a { color: var(--accent); }
+  .share-foot a { color: var(--accent); cursor: pointer; }
   @media (max-width: 760px) { .share-frame { height: calc(100dvh - 120px); } }
+  /* share, Redmi 4 inbox (shown while the 6 Pro is down) */
+  .sh-banner { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; border-left: 4px solid var(--bad); }
+  .sh-banner.back { border-left-color: var(--ok); } .sh-banner.info { border-left-color: var(--accent); }
+  .sh-banner b { display: block; font-size: 14px; } .sh-banner span { color: var(--muted); }
+  .sh-banner svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--bad); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+  .sh-banner.back svg { stroke: var(--ok); } .sh-banner.info svg { stroke: var(--accent); }
+  .sh-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; margin-bottom: 8px; }
+  @media (max-width: 760px) { .sh-grid { grid-template-columns: 1fr; } }
+  .sh-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 104px; padding: 12px;
+             border: 1.5px dashed var(--muted); border-radius: 9px; background: var(--bg); text-align: center; cursor: pointer; }
+  .sh-zone:hover { border-color: var(--accent); }
+  .sh-zone b { font-size: 14px; } .sh-zone span { color: var(--muted); font-size: 11.5px; }
+  .sh-zone input { display: none; }
+  .sh-meter { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+  .sh-meter .trk { height: 5px; border-radius: 9px; background: var(--track); overflow: hidden; margin-bottom: 4px; }
+  .sh-meter .trk i { display: block; height: 100%; width: 0; background: var(--accent); }
+  .sh-up { margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; }
+  .sh-up .n { display: flex; justify-content: space-between; gap: 8px; } .sh-up .n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sh-up .m { color: var(--muted); font: 11px var(--mono); } .sh-up.bad .m { color: var(--bad); } .sh-up.ok .m { color: var(--ok); }
+  .sh-up .trk { height: 3px; border-radius: 9px; background: var(--track); overflow: hidden; margin-top: 4px; }
+  .sh-up .trk i { display: block; height: 100%; width: 0; background: var(--accent); }
+  .sh-text { width: 100%; min-height: 104px; resize: vertical; padding: 9px; border-radius: 9px; border: 1px solid var(--line);
+             background: var(--bg); color: var(--ink); font: 13px system-ui, sans-serif; }
+  .sh-text:focus { outline: none; border-color: var(--accent); }
+  .sh-row { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-top: 1px solid var(--line); }
+  .sh-row:first-child { border-top: 0; }
+  .sh-row .i { flex: 1; min-width: 0; }
+  .sh-row .nm { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); text-decoration: none; }
+  .sh-row .tx { white-space: pre-wrap; word-break: break-word; max-height: 7.5em; overflow: auto; }
+  .sh-row .tx a { color: var(--accent); }
+  .sh-row .mt { color: var(--muted); font-size: 11.5px; display: flex; flex-wrap: wrap; gap: 3px 9px; }
+  .sh-row .mt .wait { color: var(--warn); font-weight: 600; } .sh-row .mt .done { color: var(--ok); } .sh-row .mt .bad { color: var(--bad); }
+  .sh-btn { font: 600 12px system-ui, sans-serif; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line);
+            background: var(--panel); color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .sh-btn:hover { border-color: var(--accent); } .sh-btn.del.armed { color: var(--bad); border-color: var(--bad); }
+  .sh-empty { color: var(--muted); padding: 10px 2px; }
+  .sh-sub { margin-top: 8px; } .sh-sub:empty { display: none; }
+  dialog.sh-set { width: min(360px, calc(100vw - 20px)); padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); }
+  dialog.sh-set::backdrop { background: rgba(10, 9, 8, .45); backdrop-filter: blur(3px); }
+  .sh-set label { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .sh-set input { display: block; width: 100%; margin-top: 3px; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line);
+                  background: var(--bg); color: var(--ink); font: 14px var(--mono); }
+  .sh-set .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .sh-set .msg { margin-top: 8px; min-height: 1.3em; font-size: 12px; color: var(--bad); }
 
   /* speed test */
   .speed-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -397,8 +441,44 @@
   <section id="view-share" hidden>
     <div class="share-note" id="share-note" hidden></div>
     <iframe id="share-frame" class="share-frame" title="Share files and text (kept on the Redmi 6 Pro)" allow="clipboard-write" hidden></iframe>
-    <div class="share-foot">Files and texts are kept on the <b>Redmi 6 Pro</b>, the same ones its own Share page shows.
-      <a id="share-open" target="_blank" rel="noopener">Open full page ↗</a> · <a href="#/share" id="share-reload">Reload</a></div>
+    <div id="sh-local" hidden>
+      <div class="panel sh-banner" id="sh-banner"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <div><b id="sh-banner-t">Checking the Redmi 6 Pro…</b><span id="sh-banner-s"></span></div></div>
+      <div class="sh-grid" id="sh-send">
+        <div class="panel">
+          <div class="ttl">Send files <em>kept on the Redmi 4</em></div>
+          <label class="sh-zone" id="sh-zone"><b>Drop files here or tap to choose</b><span>any file, several at once</span><input type="file" id="sh-pick" multiple></label>
+          <div class="sh-meter"><div class="trk"><i id="sh-meter-fill"></i></div><span id="sh-meter-t">–</span></div>
+          <div id="sh-queue"></div>
+        </div>
+        <div class="panel">
+          <div class="ttl">Send text <em>Ctrl + Enter sends</em></div>
+          <textarea class="sh-text" id="sh-text" placeholder="Paste text or a link…"></textarea>
+          <button type="button" class="sbtn" id="sh-text-send" disabled>Send text</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:8px">
+        <div class="ttl">Sent to the Redmi 4 <em id="sh-in-sub"></em></div>
+        <div id="sh-in-files"></div>
+        <div class="sh-sub" id="sh-in-notes"></div>
+      </div>
+      <div class="panel">
+        <div class="ttl">Backup of the 6 Pro's latest <em><span id="sh-bk-sub"></span> · <button type="button" class="linkbtn" id="sh-set-open">change limits</button></em></div>
+        <div id="sh-bk-files"></div>
+        <div class="sh-sub" id="sh-bk-notes"></div>
+      </div>
+    </div>
+    <div class="share-foot"><span id="sh-foot"></span><span id="sh-toggle-wrap"> · <a id="sh-toggle" role="button" tabindex="0"></a></span>
+      · <a id="share-open" target="_blank" rel="noopener">Open 6 Pro page ↗</a> · <a href="#/share" id="share-reload">Reload</a></div>
+    <dialog class="sh-set" id="sh-set">
+      <b>Backup limits</b>
+      <div class="note">The Redmi 4 keeps copies of the 6 Pro's newest shared files: at most this many files, and at most this much space together.</div>
+      <label>Files <input type="number" id="sh-set-files" min="0" max="100" inputmode="numeric"></label>
+      <label>Space (MB) <input type="number" id="sh-set-mb" min="0" max="2048" inputmode="numeric"></label>
+      <label>Password <input type="password" id="sh-set-pw" autocomplete="current-password"></label>
+      <div class="msg" id="sh-set-msg"></div>
+      <div class="acts"><button type="button" class="sh-btn" id="sh-set-cancel">Cancel</button><button type="button" class="sbtn" style="margin:0" id="sh-set-save">Save</button></div>
+    </dialog>
   </section>
   <section id="view-diary" hidden>
     <div class="dtop">
@@ -981,33 +1061,258 @@
   }
   window.addEventListener('hashchange', showView);
 
-  // ---------- Share page: the Redmi 6 Pro's file share in a frame ----------
-  // Its address comes from /api/peer (PEER_URL in the phone's env file), so it isn't in this public page.
-  // The frame loads once and stays loaded while you switch pages, so uploads keep going.
-  var shareSrc = null;
-  function loadShare() {
-    get('api/peer', function (e, p) {
-      var note = $('share-note'), fr = $('share-frame');
-      if (e || !p || !p.share_url) {
-        note.hidden = false; fr.hidden = true;
-        note.textContent = e ? 'Can’t reach the Redmi 4 server.' : 'Share needs the Redmi 6 Pro address: add PEER_URL to ~/.ae-redmi4-watch.env on the Redmi 4.';
-        return;
-      }
-      var down = p.last && p.last.ok === false;
-      note.hidden = !down;
-      if (down) note.textContent = 'The Redmi 6 Pro didn’t answer its last check, so Share may not load. Tap Reload once it is back.';
-      $('share-open').href = p.share_url;
-      fr.hidden = false;
-      if (shareSrc === null) { shareSrc = p.share_url + '?embed=1'; fr.src = shareSrc; }
+  // ---------- Share page ----------
+  // The Redmi 6 Pro runs the file share. While it answers, this tab shows its page in a frame (one inbox for all).
+  // When it doesn't, the Redmi 4 takes files and texts itself ("inbox") and moves them to the 6 Pro once it's back;
+  // the page switches back to the 6 Pro by itself when that's done. The Redmi 4 also keeps a small backup of the
+  // 6 Pro's newest files (limits set here, password needed). All of this comes from /api/share/status.
+  var shareSrc = null, shareSt = null, shareTimer = null, sharePinned = false, shUploading = null, shQueue = [];
+  function shBytes(b) {
+    if (b == null) return '–';
+    var u = ['B', 'KB', 'MB', 'GB'], i = 0;
+    while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+    return (b >= 100 || i === 0 ? Math.round(b) : b.toFixed(1)) + ' ' + u[i];
+  }
+  function shAgo(t) {
+    var s = Date.now() / 1000 - t;
+    if (s < 45) return 'just now';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    if (s < 86400) return Math.round(s / 3600) + ' h ago';
+    return Math.round(s / 86400) + ' d ago';
+  }
+  function shLinks(text) {  // escaped text with web links made clickable
+    return esc(text).replace(/\bhttps?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]]/g, function (u) {
+      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
     });
   }
+  function shPost(url, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open('POST', url); x.setRequestHeader('Content-Type', 'application/json'); x.timeout = 15000;
+    x.onload = function () { var d = {}; try { d = JSON.parse(x.responseText); } catch (e) {} cb(x.status === 200 ? null : (d.error || 'HTTP ' + x.status), d); };
+    x.onerror = x.ontimeout = function () { cb('Can’t reach the Redmi 4'); };
+    x.send(JSON.stringify(body));
+  }
+  function shCopy(text, btn) {  // works on plain http (navigator.clipboard needs https)
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    btn.textContent = ok ? 'Copied' : 'Select and copy';
+    setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+  }
+  function shDelBtn(onConfirm) {  // tap twice: the first tap arms it
+    var b = document.createElement('button'), armed = 0;
+    b.type = 'button'; b.className = 'sh-btn del'; b.textContent = 'Delete';
+    b.onclick = function () {
+      if (!armed) { b.className = 'sh-btn del armed'; b.textContent = 'Delete?'; armed = setTimeout(function () { armed = 0; b.className = 'sh-btn del'; b.textContent = 'Delete'; }, 3000); return; }
+      clearTimeout(armed); b.disabled = true; onConfirm();
+    };
+    return b;
+  }
+  function shRow(html, buttons) {
+    var r = document.createElement('div'); r.className = 'sh-row';
+    var i = document.createElement('div'); i.className = 'i'; i.innerHTML = html; r.appendChild(i);
+    buttons.forEach(function (b) { if (b) r.appendChild(b); });
+    return r;
+  }
+  function shLinkBtn(href, name) {
+    var a = document.createElement('a'); a.className = 'sh-btn'; a.href = href; a.textContent = 'Download';
+    a.setAttribute('download', name); return a;
+  }
+  function shCopyBtn(text) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sh-btn'; b.textContent = 'Copy';
+    b.onclick = function () { shCopy(text, b); }; return b;
+  }
+  function shFill(box, rows, empty) {
+    box.innerHTML = '';
+    if (!rows.length) { if (empty) box.innerHTML = '<div class="sh-empty">' + empty + '</div>'; return; }
+    rows.forEach(function (r) { box.appendChild(r); });
+  }
+
+  function loadShare() {
+    get('api/share/status', function (e, st) {
+      if (!e) shareSt = st;
+      renderShare(e);
+    });
+    clearInterval(shareTimer);
+    shareTimer = setInterval(function () {
+      if (view !== 'share') return clearInterval(shareTimer);
+      get('api/share/status', function (e, st) { if (!e) shareSt = st; renderShare(e); });
+    }, 4000);
+  }
+
+  function renderShare(err) {
+    var st = shareSt, note = $('share-note'), fr = $('share-frame'), loc = $('sh-local');
+    if (!st) { note.hidden = false; note.textContent = 'Can’t reach the Redmi 4 server.'; return; }
+    note.hidden = !err;
+    if (err) note.textContent = 'Lost the Redmi 4 for a moment, showing the last reading.';
+    if (!st.configured) {
+      note.hidden = false; fr.hidden = true; loc.hidden = true;
+      note.textContent = 'Share needs the Redmi 6 Pro address: add PEER_URL to ~/.ae-redmi4-watch.env on the Redmi 4.';
+      return;
+    }
+    var p = st.peer, inb = st.inbox, bk = st.backup;
+    // Stay on the Redmi 4 inbox while an upload to it is running, or while the user asked to see the copies here.
+    var local = st.mode === 'local' || sharePinned || shUploading || shQueue.length;
+    $('share-open').href = p.share_url;
+    fr.hidden = local; loc.hidden = !local;
+    if (!local) {
+      if (shareSrc === null || fr.getAttribute('data-stale')) {  // (re)load the 6 Pro page once it's back
+        shareSrc = p.share_url + '?embed=1'; fr.src = shareSrc; fr.removeAttribute('data-stale');
+      }
+    } else if (st.mode === 'local' && !p.up) {
+      fr.setAttribute('data-stale', '1');  // it failed or will: load it fresh when the 6 Pro answers again
+    }
+    $('sh-toggle').textContent = local ? (st.mode === 'local' ? '' : 'Back to the 6 Pro page') : 'Copies on the Redmi 4';
+    $('sh-toggle-wrap').hidden = st.mode === 'local';
+    $('sh-foot').textContent = 'Backup on the Redmi 4: ' + bk.files.length + ' file' + (bk.files.length === 1 ? '' : 's') + ' · ' + shBytes(bk.used) +
+      (bk.at ? ' · last copied ' + shAgo(bk.at) : '') + (inb.waiting ? ' · ' + inb.waiting + ' waiting to move to the 6 Pro' : '');
+    if (!local) return;
+
+    // banner
+    var ban = $('sh-banner'), t = $('sh-banner-t'), sub = $('sh-banner-s');
+    if (p.up && inb.waiting) {
+      ban.className = 'panel sh-banner back'; t.textContent = 'The Redmi 6 Pro is back: moving ' + inb.waiting + ' item' + (inb.waiting === 1 ? '' : 's') + ' to it…';
+      sub.textContent = 'This page switches to the 6 Pro by itself when they are there.';
+    } else if (p.up) {
+      ban.className = 'panel sh-banner info'; t.textContent = 'Copies on the Redmi 4';
+      sub.textContent = 'The 6 Pro is up, so new files go there. Below: what was sent here while it was down (kept ' + inb.keep_days + ' days) and the backup of its latest files.';
+    } else if (p.away) {
+      ban.className = 'panel sh-banner'; t.textContent = 'The Redmi 4 is off the hotspot';
+      sub.textContent = 'It can’t check the Redmi 6 Pro without Wi-Fi.';
+    } else if (p.up === false) {
+      ban.className = 'panel sh-banner'; t.textContent = 'The Redmi 6 Pro is down: sharing on the Redmi 4 for now';
+      sub.textContent = 'Files and texts sent here move to the 6 Pro by themselves when it is back, and this page switches back to it. ' +
+        'They stay on the Redmi 4 for ' + inb.keep_days + ' days. Last check ' + shAgo(p.checked_at) + '.';
+    } else {
+      ban.className = 'panel sh-banner info'; t.textContent = 'Checking the Redmi 6 Pro…'; sub.textContent = '';
+    }
+    $('sh-send').hidden = !!p.up && !inb.waiting && !shUploading && !shQueue.length;
+
+    // space: the inbox may use cap_pct % of the space that would be free without it
+    $('sh-meter-fill').style.width = (inb.cap ? Math.min(100, inb.used / inb.cap * 100) : 0) + '%';
+    $('sh-meter-t').textContent = shBytes(inb.used) + ' of ' + shBytes(inb.cap) + ' used (' + inb.cap_pct + '% of free space) · ' + shBytes(inb.room) + ' left';
+
+    // inbox
+    $('sh-in-sub').textContent = inb.files.length + inb.notes.length ? inb.files.length + ' files · ' + inb.notes.length + ' texts · kept ' + inb.keep_days + ' days' : '';
+    shFill($('sh-in-files'), inb.files.map(function (f) {
+      var state = f.failed ? '<span class="bad">couldn’t move: ' + esc(f.failed) + '</span>' :
+        f.sent_ts ? '<span class="done">on the 6 Pro' + (f.sent_as !== f.name ? ' as ' + esc(f.sent_as) : '') + '</span>' : '<span class="wait">waiting for the 6 Pro</span>';
+      var url = 'share-files/inbox/' + encodeURIComponent(f.name);
+      return shRow('<a class="nm" href="' + url + '" download="' + esc(f.name) + '">' + esc(f.name) + '</a><div class="mt"><span>' + shBytes(f.size) +
+        '</span><span>' + shAgo(f.ts) + '</span><span>' + esc(f.from) + '</span>' + state + '</div>',
+        [shLinkBtn(url, f.name), shDelBtn(function () { shPost('api/share/delete', { name: f.name }, function () { loadShare(); }); })]);
+    }), 'Nothing sent here yet.');
+    shFill($('sh-in-notes'), inb.notes.map(function (n) {
+      return shRow('<div class="tx">' + shLinks(n.text) + '</div><div class="mt"><span>' + esc(n.from) + '</span><span>' + shAgo(n.ts) + '</span>' +
+        (n.sent_ts ? '<span class="done">on the 6 Pro</span>' : '<span class="wait">waiting for the 6 Pro</span>') + '</div>',
+        [shCopyBtn(n.text), shDelBtn(function () { shPost('api/share/note/delete', { id: n.id }, function () { loadShare(); }); })]);
+    }));
+
+    // backup of the 6 Pro
+    var lim = bk.settings;
+    $('sh-bk-sub').textContent = bk.files.length + ' of max ' + lim.backup_files + ' files · ' + shBytes(bk.used) + ' of ' + lim.backup_mb + ' MB' +
+      (bk.at ? ' · last copied ' + shAgo(bk.at) : '') + (bk.error ? ' · last update failed' : '');
+    shFill($('sh-bk-files'), bk.files.map(function (f) {
+      var url = 'share-files/backup/' + f.drive + '/' + encodeURIComponent(f.name);
+      return shRow('<a class="nm" href="' + url + '" download="' + esc(f.name) + '">' + esc(f.name) + '</a><div class="mt"><span>' + shBytes(f.size) +
+        '</span><span>shared ' + shAgo(f.mtime) + '</span><span>' + (f.drive === 'card' ? '6 Pro memory card' : '6 Pro phone storage') + '</span></div>',
+        [shLinkBtn(url, f.name)]);
+    }), bk.at ? 'The 6 Pro had no files to copy.' : 'No backup yet: it is made while the 6 Pro is up.');
+    shFill($('sh-bk-notes'), bk.notes.slice(0, 20).map(function (n) {
+      return shRow('<div class="tx">' + shLinks(n.text) + '</div><div class="mt"><span>' + esc(n.from) + '</span><span>' + shAgo(n.ts) + '</span><span>6 Pro text</span></div>',
+        [shCopyBtn(n.text)]);
+    }));
+  }
+
+  // uploads to the Redmi 4 inbox: one at a time, with progress
+  function shAdd(files) {
+    for (var i = 0; i < files.length; i++) {
+      var row = document.createElement('div'); row.className = 'sh-up';
+      row.innerHTML = '<div class="n"><span>' + esc(files[i].name) + '</span><button type="button" class="linkbtn">cancel</button></div><div class="m">waiting</div><div class="trk"><i></i></div>';
+      var item = { file: files[i], row: row, xhr: null };
+      row.querySelector('button').onclick = (function (it) { return function () { shCancel(it); }; })(item);
+      $('sh-queue').appendChild(row); shQueue.push(item);
+    }
+    shNext();
+  }
+  function shCancel(it) {
+    var i = shQueue.indexOf(it);
+    if (i >= 0) { shQueue.splice(i, 1); it.row.parentNode.removeChild(it.row); } else if (it.xhr) it.xhr.abort();
+  }
+  function shDone(it, ok, msg) {
+    shUploading = null;
+    it.row.className = 'sh-up ' + (ok ? 'ok' : 'bad'); it.row.querySelector('.m').textContent = msg;
+    it.row.querySelector('button').textContent = 'close';
+    it.row.querySelector('button').onclick = function () { if (it.row.parentNode) it.row.parentNode.removeChild(it.row); };
+    if (ok) setTimeout(function () { if (it.row.parentNode) it.row.parentNode.removeChild(it.row); }, 8000);
+    loadShare(); shNext();
+  }
+  function shNext() {
+    if (shUploading || !shQueue.length) return;
+    var it = shQueue.shift(), x = new XMLHttpRequest(), t0 = Date.now();
+    var room = shareSt && shareSt.inbox ? shareSt.inbox.room : null;
+    if (room != null && it.file.size > room) { shUploading = it; return shDone(it, false, 'Too big: ' + shBytes(room) + ' left on the Redmi 4'); }
+    shUploading = it; it.xhr = x;
+    x.open('PUT', 'api/share/upload?name=' + encodeURIComponent(it.file.name));
+    x.upload.onprogress = function (e) {
+      if (!e.lengthComputable) return;
+      var secs = (Date.now() - t0) / 1000, rate = e.loaded / Math.max(secs, 0.001);
+      it.row.querySelector('i').style.width = (e.loaded / e.total * 100) + '%';
+      it.row.querySelector('.m').textContent = shBytes(e.loaded) + ' of ' + shBytes(e.total) + ' · ' + shBytes(rate) + '/s';
+    };
+    x.onload = function () {
+      var d = {}; try { d = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status === 200 && d.ok) shDone(it, true, shBytes(d.size) + ' sent in ' + Math.round((Date.now() - t0) / 100) / 10 + ' s' + (d.name !== it.file.name ? ' · saved as ' + d.name : ''));
+      else shDone(it, false, d.error || 'Failed (HTTP ' + x.status + ')');
+    };
+    x.onerror = function () { shDone(it, false, 'Connection lost'); };
+    x.onabort = function () { shDone(it, false, 'Cancelled'); };
+    x.send(it.file);
+  }
+  $('sh-pick').addEventListener('change', function () { shAdd(this.files); this.value = ''; });
+  // A drop anywhere on the Share tab: into the inbox when it's showing, otherwise ignored (the browser would open the file).
+  ['dragover', 'drop'].forEach(function (t) {
+    window.addEventListener(t, function (ev) {
+      if (view !== 'share') return;
+      ev.preventDefault();
+      if (t === 'drop' && !$('sh-local').hidden && !$('sh-send').hidden && ev.dataTransfer && ev.dataTransfer.files.length) shAdd(ev.dataTransfer.files);
+    });
+  });
+  $('sh-text').addEventListener('input', function () { $('sh-text-send').disabled = !this.value.trim(); });
+  $('sh-text').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); shSendText(); } });
+  $('sh-text-send').addEventListener('click', shSendText);
+  function shSendText() {
+    var v = $('sh-text').value.trim(); if (!v) return;
+    $('sh-text-send').disabled = true;
+    shPost('api/share/note', { text: v }, function (err) {
+      if (err) { $('sh-text-send').disabled = false; $('sh-text-send').textContent = err; setTimeout(function () { $('sh-text-send').textContent = 'Send text'; }, 3000); return; }
+      $('sh-text').value = ''; loadShare();
+    });
+  }
+  $('sh-toggle').addEventListener('click', function () { sharePinned = !sharePinned; renderShare(); });
   $('share-reload').addEventListener('click', function (ev) {
     ev.preventDefault();
-    if (shareSrc) $('share-frame').src = shareSrc; else loadShare();
+    if (shareSrc) $('share-frame').src = shareSrc;
+    loadShare();
   });
-  // A file dropped next to the frame (not on it) would make the browser open it and leave this page.
-  ['dragover', 'drop'].forEach(function (t) {
-    window.addEventListener(t, function (ev) { if (view === 'share') ev.preventDefault(); });
+
+  // backup limits (password needed)
+  function shSetClose() { var d = $('sh-set'); if (d.close) d.close(); else d.removeAttribute('open'); }
+  $('sh-set-open').addEventListener('click', function () {
+    var lim = shareSt && shareSt.backup ? shareSt.backup.settings : { backup_files: 5, backup_mb: 100 };
+    $('sh-set-files').value = lim.backup_files; $('sh-set-mb').value = lim.backup_mb; $('sh-set-pw').value = ''; $('sh-set-msg').textContent = '';
+    var d = $('sh-set'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  });
+  $('sh-set-cancel').addEventListener('click', shSetClose);
+  $('sh-set-save').addEventListener('click', function () {
+    $('sh-set-save').disabled = true; $('sh-set-msg').textContent = '';
+    shPost('api/share/settings', { password: $('sh-set-pw').value, backup_files: +$('sh-set-files').value, backup_mb: +$('sh-set-mb').value }, function (err) {
+      $('sh-set-save').disabled = false;
+      if (err) { $('sh-set-msg').textContent = err; return; }
+      shSetClose(); loadShare();
+    });
   });
 
   // ---------- Diary bot page ----------
