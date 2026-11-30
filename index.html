@@ -105,6 +105,15 @@
   .sh-q .trk { height: 4px; border-radius: 9px; background: var(--track); overflow: hidden; margin-top: 6px; }
   .sh-q .trk i { display: block; height: 100%; width: 0; background: var(--ok); }
   .sh-sub { margin-top: 8px; } .sh-sub:empty { display: none; }
+  .sv-group { margin: 10px 0 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .sv-group:first-child { margin-top: 2px; }
+  .sv-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--muted); }
+  .sv-dot.run { background: var(--ok); } .sv-dot.paused { background: var(--warn); } .sv-dot.bad { background: var(--bad); }
+  .sv-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .sv-acts a.sh-btn { text-decoration: none; }
+  .sv-row { flex-wrap: wrap; }
+  @media (max-width: 560px) { .sv-acts { flex-basis: 100%; justify-content: flex-start; padding-left: 18px; } .sv-acts:empty { display: none; } }
+  .sv-note { margin-top: 10px; font-size: 11.5px; color: var(--muted); }
   dialog.sh-set { width: min(360px, calc(100vw - 20px)); padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); }
   dialog.sh-set::backdrop { background: rgba(10, 9, 8, .45); backdrop-filter: blur(3px); }
   .sh-set label { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); }
@@ -356,6 +365,7 @@
   <a href="#/speed" data-view="speed" title="Speed test"><svg viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg><span>Speed test</span></a>
   <a href="#/diary" data-view="diary" title="Diary bot"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1"/><path d="M9.5 12v1M14.5 12v1"/><path d="M9.5 16h5"/><path d="M3 12v2M21 12v2"/></svg><span>Diary bot</span></a>
   <a href="#/share" data-view="share" title="Share files and text (kept on the Redmi 6 Pro)"><svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Share</span></a>
+  <a href="#/services" data-view="services" title="Services and games running on the Redmi 4"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/><path d="M11 7.5h6M11 16.5h6"/></svg><span>Services</span></a>
   <div class="soon">More pages coming</div>
 </nav>
 <div class="wrap">
@@ -489,6 +499,22 @@
       <label>Password <input type="password" id="sh-set-pw" autocomplete="current-password"></label>
       <div class="msg" id="sh-set-msg"></div>
       <div class="acts"><button type="button" class="sh-btn" id="sh-set-cancel">Cancel</button><button type="button" class="sbtn" style="margin:0" id="sh-set-save">Save</button></div>
+    </dialog>
+  </section>
+  <section id="view-services" hidden>
+    <div class="grid">
+      <div class="panel">
+        <div class="ttl">Running on the Redmi 4 <em id="svc-sum"></em></div>
+        <div id="svc-list"><div class="sh-empty">Loading…</div></div>
+        <div class="sv-note">Games and the Diary bot can be paused (needs the share password). A paused service stays paused after the phone restarts. SSH and this dashboard can't be paused from here, so you can't lock yourself out.</div>
+      </div>
+    </div>
+    <dialog class="sh-set" id="svc-pw">
+      <b id="svc-pw-t">Pause</b>
+      <div class="note">Enter the share password. It's remembered in this tab until you close it.</div>
+      <label>Password <input type="password" id="svc-pw-in" autocomplete="current-password"></label>
+      <div class="msg" id="svc-pw-msg"></div>
+      <div class="acts"><button type="button" class="sh-btn" id="svc-pw-cancel">Cancel</button><button type="button" class="sbtn" style="margin:0" id="svc-pw-ok">OK</button></div>
     </dialog>
   </section>
   <section id="view-diary" hidden>
@@ -1053,7 +1079,7 @@
     get('api/peer', function (e, p) { if (!e) renderPeer(p); });
   }
   // ---------- pages: left navigation (#/ = Dashboard, #/speed = Speed test, #/diary, #/share) ----------
-  var VIEWS = { '': 'dash', 'speed': 'speed', 'diary': 'diary', 'share': 'share' }, view = 'dash', testing = false;
+  var VIEWS = { '': 'dash', 'speed': 'speed', 'diary': 'diary', 'share': 'share', 'services': 'services' }, view = 'dash', testing = false;
   function showView() {
     var key = (location.hash.replace(/^#\/?/, '') || '').split('?')[0];
     view = VIEWS[key] || 'dash';
@@ -1061,16 +1087,108 @@
     $('view-speed').hidden = view !== 'speed';
     $('view-diary').hidden = view !== 'diary';
     $('view-share').hidden = view !== 'share';
+    $('view-services').hidden = view !== 'services';
     [].forEach.call(document.querySelectorAll('.side a[data-view]'), function (a) {
       var on = a.getAttribute('data-view') === view;
       a.className = on ? 'on' : ''; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    document.title = view === 'speed' ? 'Speed test · Redmi 4' : view === 'diary' ? 'Diary bot · Redmi 4' : view === 'share' ? 'Share · Redmi 4' : 'Redmi 4 · watch';
+    document.title = view === 'speed' ? 'Speed test · Redmi 4' : view === 'diary' ? 'Diary bot · Redmi 4' : view === 'share' ? 'Share · Redmi 4' : view === 'services' ? 'Services · Redmi 4' : 'Redmi 4 · watch';
     if (view === 'diary') loadDiary();
+    if (view === 'services') loadServices();
     if (view === 'share') loadShare();
     if (view === 'speed') { renderSpeedLog(); loadNet(); requestAnimationFrame(function () { drawSpeedGraph(shownRun); renderNetMap(); }); }
   }
   window.addEventListener('hashchange', showView);
+
+  // ---------- Services page: what runs on the Redmi 4 (from /api/services, every 5 s while open) ----------
+  // Games (ae-game-*, from the ae-games repo) and the Diary bot have Pause/Run/Restart, which need the share password.
+  var svcTimer = null, svcBusy = null, svcAsk = null;
+  function svcUp(s) {
+    if (s == null) return '';
+    if (s < 60) return s + ' s';
+    if (s < 3600) return Math.floor(s / 60) + ' min';
+    if (s < 86400) return Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min';
+    return Math.floor(s / 86400) + ' d ' + Math.floor(s % 86400 / 3600) + ' h';
+  }
+  function svcFetch() {
+    get('api/services', function (e, d) {
+      if (e) { $('svc-list').innerHTML = '<div class="sh-empty">Can’t reach the Redmi 4</div>'; return; }
+      renderServices(d.services || []);
+    });
+  }
+  function loadServices() {
+    svcFetch();
+    clearInterval(svcTimer);
+    svcTimer = setInterval(function () { if (view === 'services') svcFetch(); else clearInterval(svcTimer); }, 5000);
+  }
+  function renderServices(list) {
+    var groups = [['game', 'Games'], ['bot', 'Bots'], ['system', 'System']], h = '', on = 0, paused = 0, mem = 0;
+    list.forEach(function (s) { if (s.state === 'run') on++; if (s.paused) paused++; mem += s.mem_mb || 0; });
+    $('svc-sum').textContent = on + ' running' + (paused ? ' · ' + paused + ' paused' : '') + ' · ' + mem.toFixed(0) + ' MB memory';
+    groups.forEach(function (g) {
+      var rows = list.filter(function (s) { return s.kind === g[0]; });
+      h += '<div class="sv-group">' + g[1] + '</div>';
+      if (!rows.length) {
+        h += '<div class="sh-empty">' + (g[0] === 'game' ? 'No games on this phone yet. From the laptop: <code>./deploy.sh spill r4</code> in ae-games.' : 'None') + '</div>';
+        return;
+      }
+      rows.forEach(function (s) {
+        var running = s.state === 'run', dot = running ? 'run' : s.paused ? 'paused' : 'bad', mt = [];
+        mt.push(running ? 'running ' + svcUp(s.secs) : s.paused ? 'paused' + (s.secs != null ? ' ' + svcUp(s.secs) : '') : s.state === 'down' ? 'stopped (not paused)' : s.state);
+        if (s.mem_mb != null) mt.push(s.mem_mb + ' MB');
+        if (s.port) mt.push('port ' + s.port);
+        if (running && s.players != null) mt.push(s.players + (s.players === 1 ? ' player' : ' players') + (s.players ? ' now' : ''));
+        var acts = '';
+        if (running && s.port) acts += '<a class="sh-btn" target="_blank" rel="noopener" href="http://' + location.hostname + ':' + s.port + '/">Play ↗</a>';
+        if (s.control) {
+          var busy = svcBusy === s.name ? ' disabled' : '';
+          acts += running
+            ? '<button type="button" class="sh-btn" data-svc="' + esc(s.name) + '" data-act="pause"' + busy + '>Pause</button>' +
+              '<button type="button" class="sh-btn" data-svc="' + esc(s.name) + '" data-act="restart"' + busy + '>Restart</button>'
+            : '<button type="button" class="sh-btn" data-svc="' + esc(s.name) + '" data-act="run"' + busy + '>Run</button>';
+        }
+        h += '<div class="sh-row sv-row"><span class="sv-dot ' + dot + '"></span><div class="i"><span class="nm">' + esc(s.label) +
+          '</span><span class="mt"><span class="mono">' + esc(s.name) + '</span><span>' + mt.map(esc).join('</span><span>') + '</span></span></div>' +
+          '<div class="sv-acts">' + acts + '</div></div>';
+      });
+    });
+    $('svc-list').innerHTML = h;
+  }
+  function svcPwClose() { var d = $('svc-pw'); if (d.close) d.close(); else d.removeAttribute('open'); }
+  function svcDo(name, act, pw) {
+    svcBusy = name; svcFetch();
+    shPost('api/services/control', { password: pw, name: name, action: act }, function (err, d, code) {
+      svcBusy = null;
+      if (err === 'Wrong password' || /Too many/.test(err || '')) {
+        try { sessionStorage.removeItem('r4-svc-pw'); } catch (e) {}
+        svcAsk = { name: name, act: act };
+        $('svc-pw-t').textContent = act.charAt(0).toUpperCase() + act.slice(1) + ' ' + name;
+        $('svc-pw-msg').textContent = err; $('svc-pw-in').value = '';
+        var dl = $('svc-pw'); if (!dl.open) { if (dl.showModal) dl.showModal(); else dl.setAttribute('open', ''); }
+        $('svc-pw-in').focus();
+      } else if (err) {
+        alert(err);
+      } else {
+        try { sessionStorage.setItem('r4-svc-pw', pw); } catch (e) {}
+        svcPwClose();
+      }
+      setTimeout(svcFetch, 800);
+    });
+  }
+  $('svc-list').addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button[data-svc]'); if (!b) return;
+    var name = b.getAttribute('data-svc'), act = b.getAttribute('data-act'), saved = null;
+    try { saved = sessionStorage.getItem('r4-svc-pw'); } catch (e) {}
+    if (saved) return svcDo(name, act, saved);
+    svcAsk = { name: name, act: act };
+    $('svc-pw-t').textContent = act.charAt(0).toUpperCase() + act.slice(1) + ' ' + name;
+    $('svc-pw-msg').textContent = ''; $('svc-pw-in').value = '';
+    var d = $('svc-pw'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    $('svc-pw-in').focus();
+  });
+  $('svc-pw-cancel').addEventListener('click', svcPwClose);
+  $('svc-pw-ok').addEventListener('click', function () { if (svcAsk) svcDo(svcAsk.name, svcAsk.act, $('svc-pw-in').value); });
+  $('svc-pw-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('svc-pw-ok').click(); } });
 
   // ---------- Share page ----------
   // The Redmi 6 Pro runs the file share. While it answers, this tab shows its page in a frame (one inbox for all).
