@@ -1177,14 +1177,14 @@
       sub.textContent = 'This page switches to the 6 Pro by itself when they are there.';
     } else if (p.up) {
       ban.className = 'panel sh-banner info'; t.textContent = 'Copies on the Redmi 4';
-      sub.textContent = 'The 6 Pro is up, so new files go there. Below: what was sent here while it was down (kept ' + inb.keep_days + ' days) and the backup of its latest files.';
+      sub.textContent = 'The 6 Pro is up, so new files go there. Below: what was sent here while it was down (kept ' + inb.keep_days + ' days after reaching the 6 Pro) and the backup of its latest files.';
     } else if (p.away) {
       ban.className = 'panel sh-banner'; t.textContent = 'The Redmi 4 is off the hotspot';
       sub.textContent = 'It can’t check the Redmi 6 Pro without Wi-Fi.';
     } else if (p.up === false) {
       ban.className = 'panel sh-banner'; t.textContent = 'The Redmi 6 Pro is down: sharing on the Redmi 4 for now';
       sub.textContent = 'Files and texts sent here move to the 6 Pro by themselves when it is back, and this page switches back to it. ' +
-        'They stay on the Redmi 4 for ' + inb.keep_days + ' days. Last check ' + shAgo(p.checked_at) + '.';
+        'Nothing is deleted here until it has reached the 6 Pro (then after ' + inb.keep_days + ' days). Last check ' + shAgo(p.checked_at) + '.';
     } else {
       ban.className = 'panel sh-banner info'; t.textContent = 'Checking the Redmi 6 Pro…'; sub.textContent = '';
     }
@@ -1195,7 +1195,7 @@
     $('sh-meter-t').textContent = shBytes(inb.used) + ' of ' + shBytes(inb.cap) + ' used (' + inb.cap_pct + '% of free space) · ' + shBytes(inb.room) + ' left';
 
     // inbox
-    $('sh-in-sub').textContent = inb.files.length + inb.notes.length ? inb.files.length + ' files · ' + inb.notes.length + ' texts · kept ' + inb.keep_days + ' days' : '';
+    $('sh-in-sub').textContent = inb.files.length + inb.notes.length ? inb.files.length + ' files · ' + inb.notes.length + ' texts · unsent kept until they reach the 6 Pro, sent ones ' + inb.keep_days + ' days' : '';
     shFill($('sh-in-files'), inb.files.map(function (f) {
       var state = f.failed ? '<span class="bad">couldn’t move: ' + esc(f.failed) + '</span>' :
         f.sent_ts ? '<span class="done">on the 6 Pro' + (f.sent_as !== f.name ? ' as ' + esc(f.sent_as) : '') + '</span>' : '<span class="wait">waiting for the 6 Pro</span>';
