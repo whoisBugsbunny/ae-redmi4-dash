@@ -1335,7 +1335,7 @@
   // backup limits (password needed)
   function shSetClose() { var d = $('sh-set'); if (d.close) d.close(); else d.removeAttribute('open'); }
   $('sh-set-open').addEventListener('click', function () {
-    var lim = shareSt && shareSt.backup ? shareSt.backup.settings : { backup_files: 5, backup_mb: 100 };
+    var lim = shareSt && shareSt.backup ? shareSt.backup.settings : { backup_files: 10, backup_mb: 100 };
     $('sh-set-files').value = lim.backup_files; $('sh-set-mb').value = lim.backup_mb; $('sh-set-pw').value = ''; $('sh-set-msg').textContent = '';
     var d = $('sh-set'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   });
