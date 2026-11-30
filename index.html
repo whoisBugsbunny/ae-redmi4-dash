@@ -67,6 +67,8 @@
           background: var(--accent); color: #fff; cursor: pointer; }
   .sbtn:disabled { opacity: .6; cursor: progress; }
   .stiles { display: grid; gap: 8px; }
+  .stiles.row3 { grid-template-columns: repeat(3, 1fr); margin-top: 8px; }
+  .sgpanel { display: flex; flex-direction: column; }  /* the graph sits next to the gauge */
   .stile .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
   .stile b { display: block; font: 700 24px var(--mono); margin-top: 2px; } .stile b small { font-size: 12px; color: var(--muted); font-weight: 500; }
   .stile .s { font: 11.5px var(--mono); color: var(--muted); }
@@ -108,7 +110,7 @@
   @media (max-width: 860px) { .dtop { grid-template-columns: 1fr 1fr; } .dtop .today { grid-column: 1 / -1; } }
   @media (max-width: 560px) { .dtop { grid-template-columns: 1fr; } .days .hide-s { display: none; } }
   .linkbtn { background: none; border: 0; color: var(--muted); font: 11px var(--mono); cursor: pointer; text-decoration: underline; padding: 0; }
-  @media (max-width: 760px) { .speed-top { grid-template-columns: 1fr; } .sbar { width: 40px; } }
+  @media (max-width: 760px) { .speed-top { grid-template-columns: 1fr; } .sbar { width: 40px; } .stiles.row3 { grid-template-columns: 1fr; } }
   .grid { display: grid; gap: 8px; margin-top: 8px; }
   .g4 { grid-template-columns: repeat(4, 1fr); }
   .g3 { grid-template-columns: 1.2fr 1fr 1fr; }
@@ -354,25 +356,17 @@
         <div id="sg-phase">Ready</div>
         <button type="button" class="sbtn" id="sg-start">Start test</button>
       </div>
-      <div class="stiles">
-        <div class="panel stile" id="st-ping"><div class="lbl">Ping</div><b>–</b><div class="s">10 tiny requests</div></div>
-        <div class="panel stile" id="st-down"><div class="lbl" id="lbl-down">Download (Redmi 4 → you)</div><b>–</b><div class="s">up to 50 MB</div></div>
-        <div class="panel stile" id="st-up"><div class="lbl" id="lbl-up">Upload (you → Redmi 4)</div><b>–</b><div class="s">up to 32 MB</div></div>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="panel">
-        <div class="ttl">Network map <em id="nm-note">how your device reaches the Redmi 4 and the internet</em></div>
-        <div class="nmap" id="nmap"></div>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="panel">
+      <div class="panel sgpanel">
         <div class="ttl">Speed during the test <em id="sgr-when"></em></div>
         <div class="sleg"><span><i style="background:var(--accent)"></i>download</span><span><i style="background:var(--ok)"></i>upload</span>
           <span><i style="background:repeating-linear-gradient(90deg,var(--muted) 0 3px,transparent 3px 6px)"></i>average</span></div>
         <div class="sgraph" id="sgr"><div class="empty">Run a test to see the graph.</div></div>
       </div>
+    </div>
+    <div class="stiles row3">
+      <div class="panel stile" id="st-ping"><div class="lbl">Ping</div><b>–</b><div class="s">10 tiny requests</div></div>
+      <div class="panel stile" id="st-down"><div class="lbl" id="lbl-down">Download (Redmi 4 → you)</div><b>–</b><div class="s">up to 50 MB</div></div>
+      <div class="panel stile" id="st-up"><div class="lbl" id="lbl-up">Upload (you → Redmi 4)</div><b>–</b><div class="s">up to 32 MB</div></div>
     </div>
     <div class="grid">
       <div class="panel">
@@ -382,6 +376,12 @@
         <div class="note" style="margin-top:4px"><b>Hotspot</b> test: between the device you're on and the Redmi 4; no internet is used.
           <b>Internet</b> test: to Cloudflare's public speed servers over the hotspot's mobile data (up to about 35 MB per run).
           Each test sizes itself to last about 6 seconds. Results depend on where the phones are.</div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <div class="ttl">Network map <em id="nm-note">how your device reaches the Redmi 4 and the internet</em></div>
+        <div class="nmap" id="nmap"></div>
       </div>
     </div>
   </section>
@@ -1132,7 +1132,7 @@
     var box = $('sgr'); shownRun = run;
     if (!run || !((run.ds || []).length || (run.us || []).length)) { box.innerHTML = '<div class="empty">Run a test to see the graph.</div>'; $('sgr-when').textContent = ''; return; }
     $('sgr-when').textContent = run === curRun && testing ? 'live' : new Date(run.t * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + clock(run.t);
-    var W = Math.max(280, box.clientWidth || 600), H = 170, L = 34, R = 8, T = 8, B = 18, pw = W - L - R, ph = H - T - B;
+    var W = Math.max(280, box.clientWidth || 600), H = window.innerWidth > 760 ? 262 : 170,  /* taller beside the gauge */ L = 34, R = 8, T = 8, B = 18, pw = W - L - R, ph = H - T - B;
     var all = (run.ds || []).concat(run.us || []), tmax = 0, vmax = 0;
     all.forEach(function (p) { tmax = Math.max(tmax, p[0]); vmax = Math.max(vmax, p[1]); });
     tmax = Math.max(4, Math.ceil(tmax)); vmax = niceMax(Math.max(vmax, run.down || 0, run.up || 0) * 1.1);
@@ -1221,12 +1221,12 @@
     function end() { testing = false; $('sg-start').disabled = false; $('sg-start').textContent = 'Run again'; renderSpeedLog(); renderNetMap(); }
   }
   function speedLog() { try { return JSON.parse(localStorage.getItem('r4-speed') || '[]'); } catch (e) { return []; } }
-  function saveRun(r) { var l = speedLog(); l.unshift(r); try { localStorage.setItem('r4-speed', JSON.stringify(l.slice(0, 12))); } catch (e) {} }
+  function saveRun(r) { var l = speedLog(); l.unshift(r); try { localStorage.setItem('r4-speed', JSON.stringify(l.slice(0, 10))  /* keep the latest 10 runs */); } catch (e) {} }
   function renderSpeedLog() {
     var link = dev && dev.wifi && dev.wifi.link_mbps;
     $('sg-link').innerHTML = link ? 'Redmi 4 Wi-Fi link: <b>' + link + ' Mbps</b>' + (dev.wifi.band ? ' · ' + dev.wifi.band : '') +
       '. Real transfers usually reach about half the link speed.' : '';
-    var l = speedLog(), best = 0;
+    var l = speedLog().slice(0, 10), best = 0;  // older browsers may still hold 12
     l.forEach(function (r) { best = Math.max(best, r.down || 0, r.up || 0); });
     if (!l.length) { $('sp-log').innerHTML = '<div class="sub">No runs yet on this browser.</div>'; return; }
     var bar = function (v) { return v == null ? '–' : '<span class="sbar"><i style="width:' + (best ? v / best * 100 : 0) + '%"></i></span>' + v.toFixed(1); };
