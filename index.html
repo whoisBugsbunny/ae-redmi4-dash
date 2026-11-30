@@ -97,6 +97,13 @@
             background: var(--panel); color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap; }
   .sh-btn:hover { border-color: var(--accent); } .sh-btn.del.armed { color: var(--bad); border-color: var(--bad); }
   .sh-empty { color: var(--muted); padding: 10px 2px; }
+  .sh-qsum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  @media (max-width: 760px) { .sh-qsum { grid-template-columns: 1fr; } }
+  .sh-q { padding: 8px 10px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); }
+  .sh-q b { display: block; font: 700 16px var(--mono); } .sh-q b.warn { color: var(--warn); } .sh-q b.ok { color: var(--ok); }
+  .sh-q small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .sh-q .trk { height: 4px; border-radius: 9px; background: var(--track); overflow: hidden; margin-top: 6px; }
+  .sh-q .trk i { display: block; height: 100%; width: 0; background: var(--ok); }
   .sh-sub { margin-top: 8px; } .sh-sub:empty { display: none; }
   dialog.sh-set { width: min(360px, calc(100vw - 20px)); padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); }
   dialog.sh-set::backdrop { background: rgba(10, 9, 8, .45); backdrop-filter: blur(3px); }
@@ -459,6 +466,10 @@
       </div>
       <div class="panel" style="margin-bottom:8px">
         <div class="ttl">Sent to the Redmi 4 <em id="sh-in-sub"></em></div>
+        <div class="sh-qsum">
+          <div class="sh-q" title="Files and texts on the Redmi 4 that are not on the 6 Pro yet"><span class="ttl" style="margin:0">Waiting for the 6 Pro</span><b id="sh-q-wait">–</b><small id="sh-q-wait-s"></small></div>
+          <div class="sh-q" title="Older than the keep time: deleted once they are on the 6 Pro and it has stayed up long enough"><span class="ttl" style="margin:0">Queued to delete</span><b id="sh-q-del">–</b><small id="sh-q-del-s"></small><div class="trk"><i id="sh-q-del-bar"></i></div></div>
+        </div>
         <div id="sh-in-files"></div>
         <div class="sh-sub" id="sh-in-notes"></div>
       </div>
@@ -1080,6 +1091,13 @@
     if (s < 86400) return Math.round(s / 3600) + ' h ago';
     return Math.round(s / 86400) + ' d ago';
   }
+  function shCount(files, bytes, notes) {  // "3 files · 120 MB · 2 texts"
+    var out = [];
+    if (files) out.push(files + ' file' + (files === 1 ? '' : 's') + ' · ' + shBytes(bytes));
+    if (notes) out.push(notes + ' text' + (notes === 1 ? '' : 's'));
+    return out.join(' · ');
+  }
+  function shHours(s) { var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + ' h ' + m + ' m' : m + ' m'; }
   function shLinks(text) {  // escaped text with web links made clickable
     return esc(text).replace(/\bhttps?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]]/g, function (u) {
       return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
@@ -1167,7 +1185,9 @@
     $('sh-toggle').textContent = local ? (st.mode === 'local' ? '' : 'Back to the 6 Pro page') : 'Copies on the Redmi 4';
     $('sh-toggle-wrap').hidden = st.mode === 'local';
     $('sh-foot').textContent = 'Backup on the Redmi 4: ' + bk.files.length + ' file' + (bk.files.length === 1 ? '' : 's') + ' · ' + shBytes(bk.used) +
-      (bk.at ? ' · last copied ' + shAgo(bk.at) : '') + (inb.waiting ? ' · ' + inb.waiting + ' waiting to move to the 6 Pro' : '');
+      (bk.at ? ' · last copied ' + shAgo(bk.at) : '') +
+      (inb.unsent.files + inb.unsent.notes ? ' · waiting for the 6 Pro: ' + shCount(inb.unsent.files, inb.unsent.bytes, inb.unsent.notes) : '') +
+      (inb.due.files + inb.due.notes ? ' · queued to delete: ' + shCount(inb.due.files, inb.due.bytes, inb.due.notes) : '');
     if (!local) return;
 
     // banner
@@ -1177,14 +1197,14 @@
       sub.textContent = 'This page switches to the 6 Pro by itself when they are there.';
     } else if (p.up) {
       ban.className = 'panel sh-banner info'; t.textContent = 'Copies on the Redmi 4';
-      sub.textContent = 'The 6 Pro is up, so new files go there. Below: what was sent here while it was down (kept ' + inb.keep_days + ' days after reaching the 6 Pro) and the backup of its latest files.';
+      sub.textContent = 'The 6 Pro is up, so new files go there. Below: what was sent here while it was down (see the queue below) and the backup of its latest files.';
     } else if (p.away) {
       ban.className = 'panel sh-banner'; t.textContent = 'The Redmi 4 is off the hotspot';
       sub.textContent = 'It can’t check the Redmi 6 Pro without Wi-Fi.';
     } else if (p.up === false) {
       ban.className = 'panel sh-banner'; t.textContent = 'The Redmi 6 Pro is down: sharing on the Redmi 4 for now';
       sub.textContent = 'Files and texts sent here move to the 6 Pro by themselves when it is back, and this page switches back to it. ' +
-        'Nothing is deleted here until it has reached the 6 Pro (then after ' + inb.keep_days + ' days). Last check ' + shAgo(p.checked_at) + '.';
+        'Nothing is deleted here until it is on the 6 Pro and the 6 Pro has stayed up ' + inb.stable_hours + ' h. Last check ' + shAgo(p.checked_at) + '.';
     } else {
       ban.className = 'panel sh-banner info'; t.textContent = 'Checking the Redmi 6 Pro…'; sub.textContent = '';
     }
@@ -1194,11 +1214,25 @@
     $('sh-meter-fill').style.width = (inb.cap ? Math.min(100, inb.used / inb.cap * 100) : 0) + '%';
     $('sh-meter-t').textContent = shBytes(inb.used) + ' of ' + shBytes(inb.cap) + ' used (' + inb.cap_pct + '% of free space) · ' + shBytes(inb.room) + ' left';
 
+    // queue summary: what isn't on the 6 Pro yet, and what is past the keep time but still held
+    var un = inb.unsent, du = inb.due, need = p.stable_needed_s, have = Math.min(p.stable_s || 0, need);
+    $('sh-q-wait').textContent = un.files + un.notes ? shCount(un.files, un.bytes, un.notes) : 'nothing';
+    $('sh-q-wait').className = un.files + un.notes ? 'warn' : 'ok';
+    $('sh-q-wait-s').textContent = un.files + un.notes ? 'Kept on the Redmi 4 until they reach the 6 Pro, however long that takes.' : 'Everything sent here is on the 6 Pro.';
+    $('sh-q-del').textContent = du.files + du.notes ? shCount(du.files, du.bytes, du.notes) : 'nothing';
+    $('sh-q-del').className = du.files + du.notes ? 'warn' : 'ok';
+    $('sh-q-del-s').textContent = (du.files + du.notes ? 'Older than ' + inb.keep_days + ' days. ' + (du.unsent ? du.unsent + ' not on the 6 Pro yet. ' : '') : 'Items older than ' + inb.keep_days + ' days go here. ') +
+      'Deleted only once they are on the 6 Pro and it has been up ' + inb.stable_hours + ' h since its last outage: ' +
+      (have >= need ? 'it has.' : p.up ? 'up ' + shHours(have) + ' of ' + inb.stable_hours + ' h so far.' : 'counting starts when it is back.');
+    $('sh-q-del-bar').style.width = (need ? have / need * 100 : 0) + '%';
+
     // inbox
-    $('sh-in-sub').textContent = inb.files.length + inb.notes.length ? inb.files.length + ' files · ' + inb.notes.length + ' texts · unsent kept until they reach the 6 Pro, sent ones ' + inb.keep_days + ' days' : '';
+    $('sh-in-sub').textContent = inb.files.length + ' files · ' + inb.texts.count + ' texts (' + shBytes(inb.texts.bytes) + ' of ' + shBytes(inb.texts.budget) +
+      ', never deleted by age' + (inb.texts.count > inb.notes.length ? ', newest ' + inb.notes.length + ' shown' : '') + ')';
     shFill($('sh-in-files'), inb.files.map(function (f) {
       var state = f.failed ? '<span class="bad">couldn’t move: ' + esc(f.failed) + '</span>' :
         f.sent_ts ? '<span class="done">on the 6 Pro' + (f.sent_as !== f.name ? ' as ' + esc(f.sent_as) : '') + '</span>' : '<span class="wait">waiting for the 6 Pro</span>';
+      if (f.due) state += '<span class="wait">queued to delete</span>';
       var url = 'share-files/inbox/' + encodeURIComponent(f.name);
       return shRow('<a class="nm" href="' + url + '" download="' + esc(f.name) + '">' + esc(f.name) + '</a><div class="mt"><span>' + shBytes(f.size) +
         '</span><span>' + shAgo(f.ts) + '</span><span>' + esc(f.from) + '</span>' + state + '</div>',
@@ -1206,7 +1240,7 @@
     }), 'Nothing sent here yet.');
     shFill($('sh-in-notes'), inb.notes.map(function (n) {
       return shRow('<div class="tx">' + shLinks(n.text) + '</div><div class="mt"><span>' + esc(n.from) + '</span><span>' + shAgo(n.ts) + '</span>' +
-        (n.sent_ts ? '<span class="done">on the 6 Pro</span>' : '<span class="wait">waiting for the 6 Pro</span>') + '</div>',
+        (n.sent_ts ? '<span class="done">on the 6 Pro</span>' : '<span class="wait">waiting for the 6 Pro</span>') + (n.due ? '<span class="wait">queued to delete</span>' : '') + '</div>',
         [shCopyBtn(n.text), shDelBtn(function () { shPost('api/share/note/delete', { id: n.id }, function () { loadShare(); }); })]);
     }));
 
