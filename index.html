@@ -1137,9 +1137,10 @@
         mt.push(running ? 'running ' + svcUp(s.secs) : s.paused ? 'paused' + (s.secs != null ? ' ' + svcUp(s.secs) : '') : s.state === 'down' ? 'stopped (not paused)' : s.state);
         if (s.mem_mb != null) mt.push(s.mem_mb + ' MB');
         if (s.port) mt.push('port ' + s.port);
-        if (running && s.players != null) mt.push(s.players + (s.players === 1 ? ' player' : ' players') + (s.players ? ' now' : ''));
+        if (running && s.players != null) mt.push(s.players + (s.players === 1 ? ' player' : ' players') + (s.players ? ' now' : '') + (s.names && s.names.length ? ': ' + s.names.join(', ') : ''));
         var acts = '';
-        if (running && s.port) acts += '<a class="sh-btn" target="_blank" rel="noopener" href="http://' + location.hostname + ':' + s.port + '/">Play ↗</a>';
+        if (running && s.port) acts += '<a class="sh-btn" target="_blank" rel="noopener" href="http://' + location.hostname + ':' + s.port + '/">Play ↗</a>' +
+          '<a class="sh-btn" target="_blank" rel="noopener" href="http://' + location.hostname + ':' + s.port + '/admin" title="Who is playing, rounds, settings, kick, messages">Admin ↗</a>';
         if (s.control) {
           var busy = svcBusy === s.name ? ' disabled' : '';
           acts += running
