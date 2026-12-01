@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Redmi 4 · watch</title>
+<title>Redmi 4 · game server</title>
 <link rel="icon" type="image/png" href="assets/redmi-4.png">
 <link rel="apple-touch-icon" href="assets/redmi-4.png">
 <style>
@@ -355,7 +355,7 @@
   <div class="pcard">
     <div class="top">
       <button type="button" class="photo pd-open" title="Phone details" aria-haspopup="dialog"><img src="assets/redmi-4.png" alt="Phone details" width="40" height="40"></button>
-      <div class="pc-name"><span class="js-model">Redmi 4</span><small class="js-code">game server</small></div>
+      <div class="pc-name"><span class="js-model">Redmi 4</span><small class="js-code">game server + watch</small></div>
     </div>
     <div class="sub js-sub">connecting…</div>
     <div class="pc-chips js-chips"></div>
@@ -643,7 +643,7 @@
   function renderStats(s) {
     var d = s.device || {}, c = s.cpu || {}, m = s.memory || {}, st = s.storage || {}, b = s.battery || {}, t = s.temps || {};
     setAll('.js-model', esc(d.model || 'Redmi 4'));
-    setAll('.js-code', esc((d.codename || '') + ' · game server'));
+    setAll('.js-code', esc((d.codename || '') + ' · game server + watch'));
     setAll('.js-sub', esc('Android ' + (d.android || '?') + (d.miui ? ' · MIUI ' + d.miui.replace(/^V/, '') : '') + ' · up ' + dur(s.uptime_s)));
     if (s.clock) { phoneClock = s.clock; phoneSkew = s.clock.time * 1000 - Date.now(); drawClock(); }
     $('ipport').textContent = (s.ip || '?') + ':' + s.port;
@@ -1092,7 +1092,7 @@
       var on = a.getAttribute('data-view') === view;
       a.className = on ? 'on' : ''; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    document.title = view === 'speed' ? 'Speed test · Redmi 4' : view === 'diary' ? 'Diary bot · Redmi 4' : view === 'share' ? 'Share · Redmi 4' : view === 'services' ? 'Services · Redmi 4' : 'Redmi 4 · watch';
+    document.title = view === 'speed' ? 'Speed test · Redmi 4' : view === 'diary' ? 'Diary bot · Redmi 4' : view === 'share' ? 'Share · Redmi 4' : view === 'services' ? 'Services · Redmi 4' : 'Redmi 4 · game server';
     if (view === 'diary') loadDiary();
     if (view === 'services') loadServices();
     if (view === 'share') loadShare();
