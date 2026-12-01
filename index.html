@@ -355,7 +355,7 @@
   <div class="pcard">
     <div class="top">
       <button type="button" class="photo pd-open" title="Phone details" aria-haspopup="dialog"><img src="assets/redmi-4.png" alt="Phone details" width="40" height="40"></button>
-      <div class="pc-name"><span class="js-model">Redmi 4</span><small class="js-code">watch node</small></div>
+      <div class="pc-name"><span class="js-model">Redmi 4</span><small class="js-code">game server</small></div>
     </div>
     <div class="sub js-sub">connecting…</div>
     <div class="pc-chips js-chips"></div>
@@ -643,7 +643,7 @@
   function renderStats(s) {
     var d = s.device || {}, c = s.cpu || {}, m = s.memory || {}, st = s.storage || {}, b = s.battery || {}, t = s.temps || {};
     setAll('.js-model', esc(d.model || 'Redmi 4'));
-    setAll('.js-code', esc((d.codename || '') + ' · watch node'));
+    setAll('.js-code', esc((d.codename || '') + ' · game server'));
     setAll('.js-sub', esc('Android ' + (d.android || '?') + (d.miui ? ' · MIUI ' + d.miui.replace(/^V/, '') : '') + ' · up ' + dur(s.uptime_s)));
     if (s.clock) { phoneClock = s.clock; phoneSkew = s.clock.time * 1000 - Date.now(); drawClock(); }
     $('ipport').textContent = (s.ip || '?') + ':' + s.port;
