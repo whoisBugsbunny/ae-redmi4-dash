@@ -1392,7 +1392,21 @@
   }
   function shCancel(it) {
     var i = shQueue.indexOf(it);
-    if (i >= 0) { shQueue.splice(i, 1); it.row.parentNode.removeChild(it.row); } else if (it.xhr) it.xhr.abort();
+    if (i >= 0) { shQueue.splice(i, 1); it.row.parentNode.removeChild(it.row); } else if (it.xhr) it.xhr.abort(); else it.cancelled = true;
+  }
+  // Android gives the page a reference to the file and the owning app (bank app, Drive, "Recent") supplies the bytes;
+  // some report a wrong size or refuse mid-read, and Chrome then kills the upload with a bare network error.
+  // Reading small files into memory first sends what was really read, and makes a read failure say so.
+  var SH_PRELOAD_MAX = 64 * 1024 * 1024;
+  var SH_READ_FAILED = "Couldn't read this file. Save it to Downloads (Files app) and pick it from there.";
+  // cb({ body, preloaded, readError }). Big files, and files the preload can't read, go as the picker's own File:
+  // a desktop browser can often still send a file it refused to preload.
+  function shBody(file, cb) {
+    if (file.size > SH_PRELOAD_MAX) return cb({ body: file });
+    var r = new FileReader();
+    r.onload = function () { cb({ body: new Blob([r.result], { type: file.type }), preloaded: true }); };
+    r.onerror = function () { cb({ body: file, readError: true }); };
+    r.readAsArrayBuffer(file);
   }
   function shDone(it, ok, msg) {
     shUploading = null;
@@ -1407,7 +1421,16 @@
     var it = shQueue.shift(), x = new XMLHttpRequest(), t0 = Date.now();
     var room = shareSt && shareSt.inbox ? shareSt.inbox.room : null;
     if (room != null && it.file.size > room) { shUploading = it; return shDone(it, false, 'Too big: ' + shBytes(room) + ' left on the Redmi 4'); }
-    shUploading = it; it.xhr = x;
+    shUploading = it;
+    it.row.querySelector('.m').textContent = 'reading…';
+    shBody(it.file, function (up) {
+      if (it.cancelled) return shDone(it, false, 'Cancelled');
+      shSend(it, x, t0, up);
+    });
+  }
+  function shSend(it, x, t0, up) {
+    var body = up.body;
+    it.xhr = x;
     x.open('PUT', 'api/share/upload?name=' + encodeURIComponent(it.file.name));
     x.upload.onprogress = function (e) {
       if (!e.lengthComputable) return;
@@ -1420,9 +1443,13 @@
       if (x.status === 200 && d.ok) shDone(it, true, shBytes(d.size) + ' sent in ' + Math.round((Date.now() - t0) / 100) / 10 + ' s' + (d.name !== it.file.name ? ' · saved as ' + d.name : ''));
       else shDone(it, false, d.error || 'Failed (HTTP ' + x.status + ')');
     };
-    x.onerror = function () { shDone(it, false, 'Connection lost'); };
+    // A preloaded body can't fail to read, so an error then really is the network.
+    x.onerror = function () {
+      shDone(it, false, up.readError ? SH_READ_FAILED : up.preloaded ? 'Connection lost'
+        : "Connection lost, or the file couldn't be read. Check the hotspot, or save the file to Downloads and retry.");
+    };
     x.onabort = function () { shDone(it, false, 'Cancelled'); };
-    x.send(it.file);
+    x.send(body);
   }
   $('sh-pick').addEventListener('change', function () { shAdd(this.files); this.value = ''; });
   // A drop anywhere on the Share tab: into the inbox when it's showing, otherwise ignored (the browser would open the file).
